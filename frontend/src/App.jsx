@@ -1,3 +1,5 @@
+import RoomsPage from './features/rooms/RoomsPage.jsx';
+
 export default function App() {
   return (
     <>
@@ -5,7 +7,7 @@ export default function App() {
         <h1>Meeting Room Booking</h1>
       </header>
       <main className="app-main">
-        <p>Rooms will appear here soon.</p>
+        <RoomsPage />
       </main>
     </>
   );
