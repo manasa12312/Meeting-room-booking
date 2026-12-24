@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import { Link, useParams } from 'react-router';
 import { HTTP_NOT_FOUND } from '../../shared/apiClient.js';
 import { useLoader } from '../../shared/useLoader.js';
+import BookingForm from '../bookings/BookingForm.jsx';
 import DaySchedule from './DaySchedule.jsx';
 import RoomPlan from './RoomPlan.jsx';
 import { fetchRoomAvailability } from './roomsApi.js';
@@ -29,6 +30,8 @@ export default function RoomPage({ pickedDate, onDateChange }) {
     );
   }
 
+  const shownDate = pickedDate || availability?.date || '';
+
   return (
     <>
       <Link to="/">Back to rooms</Link>
@@ -49,17 +52,26 @@ export default function RoomPage({ pickedDate, onDateChange }) {
               id="room-date"
               type="date"
               required
-              value={pickedDate || availability?.date || ''}
+              value={shownDate}
               onChange={(event) => onDateChange(event.target.value)}
             />
           </div>
         </div>
         {availability && <RoomPlan room={availability.room} />}
-        <DaySchedule
-          availability={availability}
-          loadStatus={loadStatus}
-          onRetry={reload}
-        />
+        <div className="room-schedule">
+          <DaySchedule
+            availability={availability}
+            loadStatus={loadStatus}
+            onRetry={reload}
+          />
+        </div>
+        {availability && (
+          <BookingForm
+            room={availability.room}
+            date={shownDate}
+            onTimesChanged={reload}
+          />
+        )}
       </div>
     </>
   );

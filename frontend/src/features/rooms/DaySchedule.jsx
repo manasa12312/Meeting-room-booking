@@ -1,5 +1,6 @@
 import { createHourMarks, toTimelineRows } from './timeline.js';
 import LoadError from '../../shared/LoadError.jsx';
+import { formatDate } from '../../shared/formatDate.js';
 import { LOAD_STATUS } from '../../shared/useLoader.js';
 
 const SLOT_STATUS = { FREE: 'FREE', BOOKED: 'BOOKED', PASSED: 'PASSED' };
@@ -8,13 +9,6 @@ const SLOT_LABELS = {
   [SLOT_STATUS.FREE]: 'Free',
   [SLOT_STATUS.BOOKED]: 'Booked',
   [SLOT_STATUS.PASSED]: 'Already passed',
-};
-
-const LONG_DATE = {
-  weekday: 'long',
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
 };
 
 /** Slots have no id, but no two slots in a day start at the same time. */
@@ -62,9 +56,4 @@ export default function DaySchedule({ availability, loadStatus, onRetry }) {
       <p className="quiet">All times are office time.</p>
     </section>
   );
-}
-
-function formatDate(isoDate) {
-  // Without a time, the browser would read the date as UTC and could show the day before.
-  return new Date(`${isoDate}T00:00`).toLocaleDateString('en-GB', LONG_DATE);
 }

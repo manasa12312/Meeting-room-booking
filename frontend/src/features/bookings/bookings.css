@@ -1,0 +1,45 @@
+.booking-form {
+  display: grid;
+  gap: var(--space-medium);
+  padding: var(--space-large);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-large);
+}
+
+.booking-date {
+  margin-top: calc(-1 * var(--space-medium));
+  color: var(--color-text-quiet);
+}
+
+.booking-times {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-medium);
+  align-items: start;
+}
+
+.form-error,
+.form-success {
+  padding: 0.75rem var(--space-medium);
+  border-radius: var(--radius-small);
+  font-weight: 600;
+}
+
+.form-error {
+  background: var(--color-error-tint);
+  color: var(--color-error);
+}
+
+.form-success {
+  background: var(--color-brand-tint);
+  color: var(--color-brand-dark);
+}
+
+@media (min-width: 48rem) {
+  /* Keeps the form in view while scrolling through the day. */
+  .booking-form {
+    position: sticky;
+    top: var(--space-medium);
+  }
+}

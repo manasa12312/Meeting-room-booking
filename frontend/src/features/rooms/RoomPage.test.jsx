@@ -147,3 +147,44 @@ test('says so when the room does not exist', async () => {
   );
   expect(screen.getByRole('link', { name: 'Back to rooms' })).toBeVisible();
 });
+
+test('shows the new times after someone else took the slot first', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  const takenTuesday = {
+    ...TUESDAY,
+    slots: [
+      { startTime: '08:00', endTime: '10:00', status: 'FREE', title: null },
+      {
+        startTime: '10:00',
+        endTime: '11:00',
+        status: 'BOOKED',
+        title: 'Team lunch',
+      },
+      { startTime: '11:00', endTime: '20:00', status: 'FREE', title: null },
+    ],
+  };
+  fetchMock.mockResolvedValueOnce(Response.json(TUESDAY));
+  fetchMock.mockResolvedValueOnce(
+    Response.json(
+      { code: 'BOOKING_CONFLICT', message: 'This room is already booked.' },
+      { status: 409 },
+    ),
+  );
+  fetchMock.mockResolvedValueOnce(Response.json(takenTuesday));
+  render(<RoomPageWithDate />);
+
+  await userEvent.selectOptions(
+    await screen.findByLabelText('Start time'),
+    '10:00',
+  );
+  await userEvent.selectOptions(screen.getByLabelText('End time'), '11:00');
+  await userEvent.type(screen.getByLabelText('Title'), 'Design review');
+  await userEvent.type(screen.getByLabelText('Your email'), 'asha@example.com');
+  await userEvent.click(screen.getByRole('button', { name: 'Book room' }));
+
+  expect(await screen.findByText('Team lunch')).toBeVisible();
+  expect(screen.getByRole('alert')).toHaveTextContent(
+    'This room is already booked.',
+  );
+  expect(screen.getByLabelText('Title')).toHaveValue('Design review');
+});
