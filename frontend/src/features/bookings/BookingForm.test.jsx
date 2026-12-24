@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { MAPLE } from '../../test/sampleRooms.js';
@@ -22,10 +22,18 @@ beforeEach(() => {
   onTimesChanged.mockReset();
   vi.stubGlobal('fetch', fetchMock);
   vi.spyOn(console, 'error').mockImplementation(() => {});
-  render(
-    <BookingForm room={MAPLE} date={MONDAY} onTimesChanged={onTimesChanged} />,
-  );
 });
+
+function renderForm(firstBookableTime = '08:00') {
+  render(
+    <BookingForm
+      room={MAPLE}
+      date={MONDAY}
+      firstBookableTime={firstBookableTime}
+      onTimesChanged={onTimesChanged}
+    />,
+  );
+}
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -51,6 +59,7 @@ function expectFormToKeepWhatWasTyped() {
 }
 
 test('shows an error next to every empty field and sends nothing', async () => {
+  renderForm();
   await submitForm();
 
   expect(screen.getByLabelText('Start time')).toHaveAccessibleDescription(
@@ -70,6 +79,7 @@ test('shows an error next to every empty field and sends nothing', async () => {
 });
 
 test('shows an error when the end time is not after the start time', async () => {
+  renderForm();
   await fillInForm({ start: '11:00', end: '11:00' });
   await submitForm();
 
@@ -80,6 +90,7 @@ test('shows an error when the end time is not after the start time', async () =>
 });
 
 test('shows an error when the email is not complete', async () => {
+  renderForm();
   await fillInForm();
   await userEvent.clear(screen.getByLabelText('Your email'));
   await userEvent.type(screen.getByLabelText('Your email'), 'asha');
@@ -92,6 +103,7 @@ test('shows an error when the email is not complete', async () => {
 });
 
 test('sends the booking, says it worked and asks for new times', async () => {
+  renderForm();
   fetchMock.mockResolvedValue(Response.json(CREATED_BOOKING, { status: 201 }));
 
   await fillInForm();
@@ -115,6 +127,7 @@ test('sends the booking, says it worked and asks for new times', async () => {
 });
 
 test('explains a clash, keeps what was typed and asks for new times', async () => {
+  renderForm();
   fetchMock.mockResolvedValue(
     Response.json(
       { code: 'BOOKING_CONFLICT', message: 'This room is already booked.' },
@@ -133,6 +146,7 @@ test('explains a clash, keeps what was typed and asks for new times', async () =
 });
 
 test('shows a time that has passed as an error next to the start time', async () => {
+  renderForm();
   fetchMock.mockResolvedValue(
     Response.json(
       { code: 'BOOKING_IN_PAST', message: 'That time has already passed.' },
@@ -153,6 +167,7 @@ test('shows a time that has passed as an error next to the start time', async ()
 });
 
 test('keeps what was typed when the backend does not answer', async () => {
+  renderForm();
   fetchMock.mockRejectedValue(new TypeError('Failed to fetch'));
 
   await fillInForm();
@@ -165,6 +180,7 @@ test('keeps what was typed when the backend does not answer', async () => {
 });
 
 test('makes one booking when the button is clicked twice', async () => {
+  renderForm();
   let finishSaving;
   fetchMock.mockReturnValue(
     new Promise((resolve) => {
@@ -181,4 +197,24 @@ test('makes one booking when the button is clicked twice', async () => {
 
   expect(await screen.findByRole('status')).toBeVisible();
   expect(fetchMock).toHaveBeenCalledOnce();
+});
+
+test('offers only start times that have not passed', () => {
+  renderForm('19:30');
+
+  const offeredTimes = within(screen.getByLabelText('Start time'))
+    .getAllByRole('option')
+    .map((option) => option.textContent);
+  expect(offeredTimes).toEqual(['Choose', '19:30', '19:45']);
+});
+
+test('asks for a later date when the day is over', () => {
+  renderForm('20:00');
+
+  expect(
+    screen.getByText(
+      'It’s too late to book this day. Please pick a later date.',
+    ),
+  ).toBeVisible();
+  expect(screen.queryByRole('button')).not.toBeInTheDocument();
 });
