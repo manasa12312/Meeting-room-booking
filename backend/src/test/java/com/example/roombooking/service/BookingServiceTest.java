@@ -10,8 +10,12 @@ import static org.mockito.Mockito.when;
 
 import com.example.roombooking.dto.BookingResponse;
 import com.example.roombooking.dto.CreateBookingRequest;
+import com.example.roombooking.dto.OrganizerBookingsResponse;
+import com.example.roombooking.exception.BookingAlreadyCancelledException;
+import com.example.roombooking.exception.BookingAlreadyStartedException;
 import com.example.roombooking.exception.BookingConflictException;
 import com.example.roombooking.exception.BookingInPastException;
+import com.example.roombooking.exception.BookingNotFoundException;
 import com.example.roombooking.exception.InvalidBookingTimeException;
 import com.example.roombooking.exception.RoomNotFoundException;
 import com.example.roombooking.model.Booking;
@@ -42,6 +46,8 @@ class BookingServiceTest {
     private static final LocalDate MONDAY = LocalDate.of(2026, 12, 28);
     private static final Instant MONDAY_START = Instant.parse("2026-12-27T18:30:00Z");
     private static final Instant TUESDAY_START = Instant.parse("2026-12-28T18:30:00Z");
+    private static final String ASHA = "asha@example.com";
+    private static final Long BOOKING_ID = 7L;
     private static final Long MAPLE_ID = 1L;
     private static final Room MAPLE = new Room(MAPLE_ID, "Maple", 8, "Floor 2", true, true, false);
 
@@ -187,6 +193,133 @@ class BookingServiceTest {
         assertThat(savedBooking.getValue().getOrganizerEmail()).isEqualTo("asha@example.com");
     }
 
+    @Test
+    void shouldListBookingAsPastWhenItHasEnded() {
+        givenAshaBookings(booking("08:00", "09:00"));
+
+        OrganizerBookingsResponse bookings = bookingService.getOrganizerBookings(ASHA);
+
+        assertThat(bookings.upcoming()).isEmpty();
+        assertThat(bookings.past()).hasSize(1);
+        assertThat(bookings.past().getFirst().canCancel()).isFalse();
+    }
+
+    @Test
+    void shouldListBookingAsUpcomingWhenItIsInProgress() {
+        givenAshaBookings(booking("08:30", "09:30"));
+
+        OrganizerBookingsResponse bookings = bookingService.getOrganizerBookings(ASHA);
+
+        assertThat(bookings.past()).isEmpty();
+        assertThat(bookings.upcoming()).hasSize(1);
+        assertThat(bookings.upcoming().getFirst().canCancel()).isFalse();
+    }
+
+    @Test
+    void shouldAllowCancellingWhenBookingHasNotStarted() {
+        givenAshaBookings(booking("10:00", "11:00"));
+
+        OrganizerBookingsResponse bookings = bookingService.getOrganizerBookings(ASHA);
+
+        assertThat(bookings.upcoming().getFirst().canCancel()).isTrue();
+        assertThat(bookings.upcoming().getFirst().isCancelled()).isFalse();
+    }
+
+    @Test
+    void shouldKeepCancelledBookingInList() {
+        givenAshaBookings(cancelledBooking("10:00", "11:00"));
+
+        OrganizerBookingsResponse bookings = bookingService.getOrganizerBookings(ASHA);
+
+        assertThat(bookings.upcoming().getFirst().isCancelled()).isTrue();
+        assertThat(bookings.upcoming().getFirst().canCancel()).isFalse();
+    }
+
+    @Test
+    void shouldPutNearestBookingFirstInBothLists() {
+        givenAshaBookings(
+                booking("08:00", "08:15"),
+                booking("08:30", "08:45"),
+                booking("10:00", "11:00"),
+                booking("14:00", "15:00"));
+
+        OrganizerBookingsResponse bookings = bookingService.getOrganizerBookings(ASHA);
+
+        assertThat(bookings.upcoming())
+                .extracting(BookingResponse::startTime)
+                .containsExactly(LocalTime.of(10, 0), LocalTime.of(14, 0));
+        assertThat(bookings.past())
+                .extracting(BookingResponse::startTime)
+                .containsExactly(LocalTime.of(8, 30), LocalTime.of(8, 0));
+    }
+
+    @Test
+    void shouldFindBookingsWhenEmailHasCapitalLetters() {
+        givenAshaBookings(booking("10:00", "11:00"));
+
+        OrganizerBookingsResponse bookings =
+                bookingService.getOrganizerBookings("Asha@Example.com");
+
+        assertThat(bookings.upcoming()).hasSize(1);
+    }
+
+    @Test
+    void shouldCancelBookingWhenItHasNotStarted() {
+        Booking booking = booking("10:00", "11:00");
+        givenAshaBooking(booking);
+
+        bookingService.cancelBooking(BOOKING_ID, ASHA);
+
+        assertThat(booking.isCancelled()).isTrue();
+    }
+
+    @Test
+    void shouldCancelBookingWhenEmailHasCapitalLetters() {
+        Booking booking = booking("10:00", "11:00");
+        givenAshaBooking(booking);
+
+        bookingService.cancelBooking(BOOKING_ID, "Asha@Example.com");
+
+        assertThat(booking.isCancelled()).isTrue();
+    }
+
+    @ParameterizedTest(name = "{0} to {1}")
+    @CsvSource({"09:00, 10:00", "08:30, 09:30", "08:00, 09:00"})
+    void shouldRejectCancellingWhenBookingHasStarted(String start, String end) {
+        Booking booking = booking(start, end);
+        givenAshaBooking(booking);
+
+        assertThatThrownBy(() -> bookingService.cancelBooking(BOOKING_ID, ASHA))
+                .isInstanceOf(BookingAlreadyStartedException.class);
+        assertThat(booking.isCancelled()).isFalse();
+    }
+
+    @Test
+    void shouldRejectCancellingWhenBookingIsAlreadyCancelled() {
+        givenAshaBooking(cancelledBooking("10:00", "11:00"));
+
+        assertThatThrownBy(() -> bookingService.cancelBooking(BOOKING_ID, ASHA))
+                .isInstanceOf(BookingAlreadyCancelledException.class);
+    }
+
+    @Test
+    void shouldRejectCancellingWhenBookingIsNotFound() {
+        when(bookingRepository.findByIdAndOrganizerEmail(BOOKING_ID, ASHA))
+                .thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> bookingService.cancelBooking(BOOKING_ID, ASHA))
+                .isInstanceOf(BookingNotFoundException.class);
+    }
+
+    private void givenAshaBookings(Booking... bookings) {
+        when(bookingRepository.findOrganizerBookings(ASHA)).thenReturn(List.of(bookings));
+    }
+
+    private void givenAshaBooking(Booking booking) {
+        when(bookingRepository.findByIdAndOrganizerEmail(BOOKING_ID, ASHA))
+                .thenReturn(Optional.of(booking));
+    }
+
     private void givenMapleBookings(Booking... bookings) {
         when(roomRepository.findByIdAndLock(MAPLE_ID)).thenReturn(Optional.of(MAPLE));
         when(bookingRepository.findActiveBookingsForDay(MAPLE_ID, MONDAY_START, TUESDAY_START))
@@ -214,6 +347,12 @@ class BookingServiceTest {
     private Booking booking(String start, String end) {
         return new Booking(
                 MAPLE, "Sprint planning", "ben@example.com", mondayAt(start), mondayAt(end));
+    }
+
+    private Booking cancelledBooking(String start, String end) {
+        Booking booking = booking(start, end);
+        booking.cancel();
+        return booking;
     }
 
     private Instant mondayAt(String time) {

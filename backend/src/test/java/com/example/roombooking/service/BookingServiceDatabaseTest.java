@@ -7,6 +7,7 @@ import com.example.roombooking.TestcontainersConfiguration;
 import com.example.roombooking.dto.BookingResponse;
 import com.example.roombooking.dto.CreateBookingRequest;
 import com.example.roombooking.exception.BookingConflictException;
+import com.example.roombooking.exception.BookingNotFoundException;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -28,16 +29,20 @@ class BookingServiceDatabaseTest {
     @Autowired private JdbcTemplate jdbcTemplate;
     @Autowired private Clock officeClock;
 
+    private static final String ASHA = "asha@example.com";
+    private static final String BEN = "ben@example.com";
+
     private Long mapleId;
     private Long cedarId;
     private LocalDate tomorrow;
+    private Long mapleBookingId;
 
     @BeforeEach
     void bookMapleTomorrow() {
         mapleId = findRoomId("Maple");
         cedarId = findRoomId("Cedar");
         tomorrow = LocalDate.now(officeClock).plusDays(1);
-        bookTenToEleven(mapleId);
+        mapleBookingId = bookTenToEleven(mapleId).id();
     }
 
     @Test
@@ -55,11 +60,25 @@ class BookingServiceDatabaseTest {
 
     @Test
     void shouldCreateBookingWhenEarlierOneWasCancelled() {
-        jdbcTemplate.update("UPDATE bookings SET is_cancelled = TRUE WHERE room_id = ?", mapleId);
+        bookingService.cancelBooking(mapleBookingId, ASHA);
 
         BookingResponse booking = bookTenToEleven(mapleId);
 
         assertThat(booking.id()).isNotNull();
+    }
+
+    @Test
+    void shouldRejectCancellingWhenBookingBelongsToSomeoneElse() {
+        assertThatThrownBy(() -> bookingService.cancelBooking(mapleBookingId, BEN))
+                .isInstanceOf(BookingNotFoundException.class);
+        assertThat(bookingService.getOrganizerBookings(ASHA).upcoming().getFirst().isCancelled())
+                .isFalse();
+    }
+
+    @Test
+    void shouldListOnlyBookingsOfThatOrganizer() {
+        assertThat(bookingService.getOrganizerBookings(ASHA).upcoming()).hasSize(1);
+        assertThat(bookingService.getOrganizerBookings(BEN).upcoming()).isEmpty();
     }
 
     private BookingResponse bookTenToEleven(Long roomId) {
@@ -70,7 +89,7 @@ class BookingServiceDatabaseTest {
                         LocalTime.of(10, 0),
                         LocalTime.of(11, 0),
                         "Sprint planning",
-                        "asha@example.com"));
+                        ASHA));
     }
 
     private Long findRoomId(String roomName) {
