@@ -59,8 +59,24 @@ button:hover {
   background: var(--color-brand-dark);
 }
 
+.button-quiet {
+  background: transparent;
+  border: 1px solid var(--color-line-strong);
+  color: var(--color-brand);
+}
+
+.button-quiet:hover {
+  background: var(--color-brand-tint);
+}
+
+.button-danger,
+.button-danger:hover {
+  background: var(--color-error);
+}
+
 button:disabled {
   background: var(--color-text-quiet);
+  color: var(--color-text-on-brand);
   cursor: wait;
 }
 
@@ -113,20 +129,51 @@ fieldset {
 }
 
 .app-header {
-  padding: var(--space-medium);
+  padding: var(--space-small) var(--space-medium);
   background: var(--color-brand-dark);
   color: var(--color-text-on-brand);
 }
 
-.app-header h1 {
+.app-header-content {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-large);
+  align-items: center;
+  justify-content: space-between;
   max-width: var(--page-width);
   margin: 0 auto;
+}
+
+.app-header h1 {
   font-size: 1.0625rem;
   font-weight: 650;
+}
+
+.app-header nav {
+  display: flex;
+  gap: var(--space-large);
+}
+
+.app-header nav a {
+  display: grid;
+  align-items: center;
+  min-height: var(--touch-size);
+  border-bottom: 3px solid transparent;
+  color: inherit;
+  text-decoration: none;
+}
+
+.app-header nav a:hover,
+.app-header nav a[aria-current='page'] {
+  border-color: var(--color-highlight);
 }
 
 .app-main {
   max-width: calc(var(--page-width) + 2 * var(--space-medium));
   margin: 0 auto;
   padding: var(--space-huge) var(--space-medium);
+}
+
+.quiet {
+  color: var(--color-text-quiet);
 }

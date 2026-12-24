@@ -22,12 +22,22 @@ export function postJson(url, body) {
   });
 }
 
+/** The backend answers a delete with an empty body, so there is nothing to return. */
+export async function sendDelete(url) {
+  await request(url, { method: 'DELETE' });
+}
+
 async function requestJson(url, options) {
+  const response = await request(url, options);
+  return response.json();
+}
+
+async function request(url, options) {
   const response = await fetch(url, options);
   if (!response.ok) {
     throw new ApiError(response.status, await readErrorBody(response));
   }
-  return response.json();
+  return response;
 }
 
 async function readErrorBody(response) {

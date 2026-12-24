@@ -37,10 +37,133 @@
   color: var(--color-brand-dark);
 }
 
+/* My bookings */
+
+.email-form {
+  display: grid;
+  gap: var(--space-medium);
+  max-width: 32rem;
+  margin: var(--space-large) 0;
+}
+
+.organizer-bookings {
+  display: grid;
+  gap: var(--space-huge);
+  margin-top: var(--space-large);
+}
+
+.booking-list {
+  display: grid;
+  gap: var(--space-medium);
+  margin: var(--space-medium) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.booking-card {
+  display: grid;
+  gap: var(--space-medium);
+  padding: var(--space-large);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-large);
+}
+
+.booking-card h4 {
+  margin: 0;
+  font-size: 1.125rem;
+  overflow-wrap: anywhere;
+}
+
+.booking-time {
+  font-size: 1.125rem;
+  font-weight: 650;
+}
+
+.is-cancelled {
+  background: transparent;
+}
+
+.is-cancelled h4,
+.is-cancelled .booking-time {
+  color: var(--color-text-quiet);
+  text-decoration: line-through;
+}
+
+.booking-label {
+  color: var(--color-error);
+  font-weight: 600;
+}
+
+.booking-card summary {
+  display: flex;
+  gap: var(--space-small);
+  align-items: center;
+  width: fit-content;
+  min-height: var(--touch-size);
+  color: var(--color-brand);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* A small arrow that points down when the details are open. */
+.booking-card summary::after {
+  width: 0.5rem;
+  height: 0.5rem;
+  border: solid;
+  border-width: 0 2px 2px 0;
+  rotate: -45deg;
+  content: '';
+}
+
+.booking-card [open] summary::after {
+  rotate: 45deg;
+}
+
+.booking-card dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-tiny) var(--space-medium);
+  margin: 0 0 var(--space-small);
+}
+
+.booking-card dt {
+  color: var(--color-text-quiet);
+}
+
+.booking-card dd {
+  margin: 0;
+}
+
+.booking-card details {
+  margin-bottom: calc(-1 * var(--space-small));
+}
+
+.booking-cancel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-small);
+}
+
 @media (min-width: 48rem) {
   /* Keeps the form in view while scrolling through the day. */
   .booking-form {
     position: sticky;
     top: var(--space-medium);
+  }
+
+  .email-form {
+    grid-template-columns: 1fr auto;
+    align-items: start;
+  }
+
+  /* Lines the button up with the input, below the height of its label. */
+  .email-form button {
+    margin-top: 1.5625rem;
+  }
+
+  .booking-card {
+    grid-template-columns: 14rem 1fr auto;
+    align-items: start;
   }
 }
