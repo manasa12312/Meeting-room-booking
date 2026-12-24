@@ -9,12 +9,28 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+    @ExceptionHandler(RoomNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleRoomNotFound(RoomNotFoundException exception) {
+        return createErrorResponse(
+                HttpStatus.NOT_FOUND, "ROOM_NOT_FOUND", "We could not find that room.");
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ErrorResponse> handleWrongFormat(
+            MethodArgumentTypeMismatchException exception) {
+        return createErrorResponse(
+                HttpStatus.BAD_REQUEST,
+                "INVALID_REQUEST",
+                "The room or date is not in the right format.");
+    }
 
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<ErrorResponse> handleUnknownUrl(NoResourceFoundException exception) {

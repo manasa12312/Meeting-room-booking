@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { EQUIPMENT } from './equipment.js';
 
 export default function RoomCard({ room }) {
@@ -18,6 +19,7 @@ export default function RoomCard({ room }) {
           ))}
         </ul>
       )}
+      <Link to={`/rooms/${room.id}`}>See times for {room.name}</Link>
     </article>
   );
 }

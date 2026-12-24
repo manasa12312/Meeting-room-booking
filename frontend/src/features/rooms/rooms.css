@@ -51,3 +51,46 @@
     grid-template-columns: 15rem 1fr;
   }
 }
+
+.room-card a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-size);
+  margin-top: var(--space-small);
+}
+
+.room-date {
+  max-width: 15rem;
+}
+
+.time-slots {
+  display: grid;
+  gap: var(--space-small);
+  max-width: 40rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.time-slot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-medium);
+  padding: var(--space-medium);
+  border: var(--border);
+  overflow-wrap: anywhere;
+}
+
+.time-slot-free {
+  background: var(--color-surface);
+}
+
+.time-slot-booked {
+  background: var(--color-text);
+  color: var(--color-text-on-dark);
+}
+
+.time-slot-passed {
+  border-style: dashed;
+  color: var(--color-text-quiet);
+}

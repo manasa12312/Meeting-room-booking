@@ -2,7 +2,7 @@
 
 A web app for finding a free meeting room, booking it, and cancelling a booking you no longer need.
 
-The rules are in [docs/domain-guide.md](docs/domain-guide.md). So far you can view, search and filter rooms. Booking comes next.
+The rules are in [docs/domain-guide.md](docs/domain-guide.md). So far you can view, search and filter rooms, and see a room's free and booked times for a date. Booking comes next.
 
 - Frontend: React (JavaScript) and Vite, in `frontend/`
 - Backend: Java and Spring Boot, in `backend/`
@@ -55,6 +55,8 @@ Use a separate terminal for the backend and the frontend, each starting from the
    ```
 
 To stop the database, run `docker compose down`. Your bookings are kept for next time.
+
+The office time zone is `OFFICE_TIME_ZONE` in `.env`. It is Bangalore time (`Asia/Kolkata`) if you leave it out.
 
 If you change `DB_NAME`, `DB_USERNAME` or `DB_PASSWORD` after the first start, run `docker compose down -v` before starting again. This deletes everything in the development database.
 

@@ -1,8 +1,11 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
+import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { BIRCH, CEDAR, MAPLE } from '../../test/sampleRooms.js';
 import RoomsPage from './RoomsPage.jsx';
+import { NO_FILTERS } from './filterRooms.js';
 
 const fetchMock = vi.fn();
 
@@ -16,9 +19,18 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+function RoomsPageWithFilters() {
+  const [filters, setFilters] = useState(NO_FILTERS);
+  return (
+    <MemoryRouter>
+      <RoomsPage filters={filters} onFiltersChange={setFilters} />
+    </MemoryRouter>
+  );
+}
+
 async function renderLoadedPage() {
   fetchMock.mockResolvedValue(Response.json([BIRCH, CEDAR, MAPLE]));
-  render(<RoomsPage />);
+  render(<RoomsPageWithFilters />);
   await screen.findByText('Showing 3 of 3 rooms');
 }
 
@@ -46,7 +58,7 @@ test('shows the name, location, capacity and equipment of a room', async () => {
 test('shows a loading message while rooms load', () => {
   fetchMock.mockReturnValue(new Promise(() => {}));
 
-  render(<RoomsPage />);
+  render(<RoomsPageWithFilters />);
 
   expect(screen.getByRole('status')).toHaveTextContent('Loading rooms...');
 });
@@ -54,7 +66,7 @@ test('shows a loading message while rooms load', () => {
 test('shows a message when there are no rooms', async () => {
   fetchMock.mockResolvedValue(Response.json([]));
 
-  render(<RoomsPage />);
+  render(<RoomsPageWithFilters />);
 
   expect(await screen.findByText('There are no rooms yet.')).toBeVisible();
 });
@@ -63,7 +75,7 @@ test('loads the rooms after trying again when the first load fails', async () =>
   vi.spyOn(console, 'error').mockImplementation(() => {});
   fetchMock.mockResolvedValueOnce(new Response(null, { status: 500 }));
   fetchMock.mockResolvedValueOnce(Response.json([MAPLE]));
-  render(<RoomsPage />);
+  render(<RoomsPageWithFilters />);
 
   expect(await screen.findByRole('alert')).toHaveTextContent(
     'We couldn’t load the rooms.',

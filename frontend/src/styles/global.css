@@ -24,6 +24,15 @@ h2 {
   outline-offset: 2px;
 }
 
+a {
+  color: inherit;
+  font-weight: 700;
+}
+
+a:hover {
+  color: var(--color-accent);
+}
+
 button {
   min-height: var(--touch-size);
   padding: 0 var(--space-medium);
