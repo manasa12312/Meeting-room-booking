@@ -1,11 +1,18 @@
 /* The only file that may contain colour codes. Everything else uses these names. */
 :root {
-  --color-background: #f6f7f9;
+  --color-background: #f2f2f2;
   --color-surface: #ffffff;
-  --color-border: #d5dae1;
-  --color-text: #1c2430;
+  --color-border: #000000;
+  --color-text: #000000;
+  --color-text-quiet: #4a4a4a;
+  --color-text-on-dark: #ffffff;
+  --color-accent: #c42400;
 
+  --border: 2px solid var(--color-border);
   --space-small: 0.5rem;
   --space-medium: 1rem;
+  --space-large: 2rem;
   --page-width: 64rem;
+  /* Big enough to tap comfortably with a finger. */
+  --touch-size: 2.75rem;
 }

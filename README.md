@@ -2,7 +2,7 @@
 
 A web app for finding a free meeting room, booking it, and cancelling a booking you no longer need.
 
-The rules are in [docs/domain-guide.md](docs/domain-guide.md). So far the repo has the project setup only. The features come next.
+The rules are in [docs/domain-guide.md](docs/domain-guide.md). So far you can view, search and filter rooms. Booking comes next.
 
 - Frontend: React (JavaScript) and Vite, in `frontend/`
 - Backend: Java and Spring Boot, in `backend/`

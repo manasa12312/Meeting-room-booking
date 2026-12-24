@@ -1,0 +1,53 @@
+.rooms-layout {
+  display: grid;
+  gap: var(--space-large);
+}
+
+.room-filters {
+  display: grid;
+  gap: var(--space-medium);
+  align-content: start;
+}
+
+.room-results > p {
+  margin-top: 0;
+}
+
+.room-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: var(--space-medium);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.room-card {
+  height: 100%;
+  padding: var(--space-medium);
+  background: var(--color-surface);
+  border: var(--border);
+}
+
+.room-card h3 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.room-card p {
+  margin: 0;
+}
+
+.room-card .room-card-equipment {
+  margin: var(--space-medium) 0 0;
+  padding: var(--space-small) 0 0;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-quiet);
+  list-style: none;
+}
+
+@media (min-width: 48rem) {
+  .rooms-layout {
+    grid-template-columns: 15rem 1fr;
+  }
+}
