@@ -2,7 +2,7 @@
 
 A web app for finding a free meeting room, booking it, and cancelling a booking you no longer need.
 
-The rules are in [docs/domain-guide.md](docs/domain-guide.md). So far you can view, search and filter rooms, and see a room's free and booked times for a date. Booking comes next.
+The rules are in [docs/domain-guide.md](docs/domain-guide.md). So far you can view, search and filter rooms, see a room's free and booked times for a date, and book a free time. Seeing and cancelling your bookings comes next.
 
 - Frontend: React (JavaScript) and Vite, in `frontend/`
 - Backend: Java and Spring Boot, in `backend/`
@@ -83,3 +83,15 @@ cd frontend && npm run lint && npm run format:check
 ```
 
 To fix formatting, run `./mvnw spotless:apply` in `backend/` or `npm run format` in `frontend/`. In VS Code, the frontend is linted and formatted on save if you install the recommended extensions. Java is formatted only by the command.
+
+## How we stop two people booking the same slot
+
+Checking for overlaps is not enough by itself. If two requests check at the same moment, both see the time as free, and both could save.
+
+So `BookingService.createBooking` works in this order, inside one database transaction:
+
+1. Lock the room's row (`SELECT ... FOR UPDATE`, in `RoomRepository.findByIdAndLock`).
+2. Look for bookings that overlap.
+3. Save the booking, or answer with a 409.
+
+The lock lasts until the transaction ends. A second request for the same room waits at step 1. When it continues, it sees the first booking at step 2 and gets a 409. Requests for other rooms do not wait.

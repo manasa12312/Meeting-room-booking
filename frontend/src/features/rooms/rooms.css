@@ -215,4 +215,10 @@
     grid-template-columns: 1fr 21rem;
     gap: var(--space-large) var(--space-huge);
   }
+
+  .room-schedule {
+    grid-column: 1;
+    /* As tall as the timeline, so the page does not jump while times reload. */
+    min-height: 52rem;
+  }
 }

@@ -6,7 +6,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -17,6 +19,45 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 public class GlobalExceptionHandler {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+    @ExceptionHandler(BookingConflictException.class)
+    public ResponseEntity<ErrorResponse> handleBookingConflict(BookingConflictException exception) {
+        return createErrorResponse(
+                HttpStatus.CONFLICT,
+                "BOOKING_CONFLICT",
+                "This room is already booked for some of that time. Please choose another time.");
+    }
+
+    @ExceptionHandler(BookingInPastException.class)
+    public ResponseEntity<ErrorResponse> handleBookingInPast(BookingInPastException exception) {
+        return createErrorResponse(
+                HttpStatus.BAD_REQUEST,
+                "BOOKING_IN_PAST",
+                "That time has already passed. Choose a later start time.");
+    }
+
+    @ExceptionHandler(InvalidBookingTimeException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidBookingTime(
+            InvalidBookingTimeException exception) {
+        return createErrorResponse(
+                HttpStatus.BAD_REQUEST, "INVALID_BOOKING_TIME", exception.getMessage());
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidField(
+            MethodArgumentNotValidException exception) {
+        String firstFieldMessage = exception.getFieldErrors().getFirst().getDefaultMessage();
+        return createErrorResponse(HttpStatus.BAD_REQUEST, "INVALID_REQUEST", firstFieldMessage);
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ErrorResponse> handleUnreadableBody(
+            HttpMessageNotReadableException exception) {
+        return createErrorResponse(
+                HttpStatus.BAD_REQUEST,
+                "INVALID_REQUEST",
+                "Something in the request is not in the right format.");
+    }
 
     @ExceptionHandler(RoomNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleRoomNotFound(RoomNotFoundException exception) {

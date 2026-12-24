@@ -59,6 +59,11 @@ button:hover {
   background: var(--color-brand-dark);
 }
 
+button:disabled {
+  background: var(--color-text-quiet);
+  cursor: wait;
+}
+
 .field label,
 fieldset legend {
   display: block;
@@ -68,7 +73,8 @@ fieldset legend {
   font-weight: 600;
 }
 
-.field input {
+.field input,
+.field select {
   width: 100%;
   min-height: var(--touch-size);
   padding: 0 0.75rem;
@@ -77,6 +83,16 @@ fieldset legend {
   border-radius: var(--radius-small);
   color: inherit;
   font: inherit;
+}
+
+.field [aria-invalid='true'] {
+  border-color: var(--color-error);
+}
+
+.field-error {
+  margin-top: var(--space-tiny);
+  font-size: 0.9375rem;
+  color: var(--color-error);
 }
 
 fieldset {
