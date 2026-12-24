@@ -10,19 +10,17 @@ export default function RoomsPage({ filters, onFiltersChange }) {
 
   return (
     <>
-      <h2>Rooms</h2>
-      <div className="rooms-layout">
-        <RoomFilters filters={filters} onChange={onFiltersChange} />
-        <section className="room-results" aria-label="Room results">
-          <RoomResults
-            rooms={rooms}
-            loadStatus={loadStatus}
-            filters={filters}
-            onRetry={reload}
-            onClearFilters={() => onFiltersChange(NO_FILTERS)}
-          />
-        </section>
-      </div>
+      <h2>Find a room</h2>
+      <RoomFilters filters={filters} onChange={onFiltersChange} />
+      <section className="room-results" aria-label="Room results">
+        <RoomResults
+          rooms={rooms}
+          loadStatus={loadStatus}
+          filters={filters}
+          onRetry={reload}
+          onClearFilters={() => onFiltersChange(NO_FILTERS)}
+        />
+      </section>
     </>
   );
 }

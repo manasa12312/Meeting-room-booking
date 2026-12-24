@@ -75,10 +75,10 @@ test('shows which times are free, booked and already passed', async () => {
     await screen.findByRole('heading', { name: MONDAY_HEADING }),
   ).toBeVisible();
   expect(shownSlots()).toEqual([
-    '08:00 to 09:00Already passed',
-    '09:00 to 10:00Free',
-    '10:00 to 11:00BookedSprint planning',
-    '11:00 to 20:00Free',
+    'Already passed08:00 to 09:00',
+    'Free09:00 to 10:00',
+    'Booked10:00 to 11:00Sprint planning',
+    'Free11:00 to 20:00',
   ]);
 });
 
@@ -106,7 +106,7 @@ test('shows the times for another date when one is picked', async () => {
   expect(
     await screen.findByRole('heading', { name: TUESDAY_HEADING }),
   ).toBeVisible();
-  expect(shownSlots()).toEqual(['08:00 to 20:00Free']);
+  expect(shownSlots()).toEqual(['Free08:00 to 20:00']);
   expect(fetchMock.mock.calls[1][0]).toBe(
     '/api/v1/rooms/1/availability?date=2026-12-29',
   );

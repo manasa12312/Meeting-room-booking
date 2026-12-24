@@ -39,7 +39,7 @@ export default function RoomFilters({ filters, onChange }) {
       <fieldset>
         <legend>Equipment needed</legend>
         {EQUIPMENT.map(({ key, label }) => (
-          <label key={key} className="checkbox">
+          <label key={key} className="equipment-choice">
             <input
               type="checkbox"
               checked={filters.requiredEquipment.includes(key)}
