@@ -59,6 +59,16 @@ A booking has one date, so it cannot run past midnight.
 | 18 | Asha has Maple 10:00 to 11:00 | Asha cancels it at 09:00 | Cancelled, and the time is free again |
 | 19 | Asha has Maple 09:00 to 10:00 | Asha cancels it at 09:00 or later | Rejected with 409: it has already started |
 | 20 | Asha has Maple 10:00 to 11:00 | Ben tries to cancel it | 404, and the booking stays |
+| 21 | Asha has already cancelled Maple 10:00 to 11:00 | Asha cancels it again | Rejected with 409: it is already cancelled |
+| 22 | asha@example.com has Maple 10:00 to 11:00 | Looks up or cancels it as Asha@Example.com | Works, because capital letters are ignored |
+
+### Finding rooms
+
+| # | Already there | The user does | What should happen |
+|---|---|---|---|
+| 23 | Maple for 8, Cedar for 4 | Filters by capacity 6 | Only Maple shows, because 6 means "at least 6" |
+| 24 | Maple has a display and whiteboard, Cedar only a display | Picks display and whiteboard | Only Maple shows, because a room must have everything picked |
+| 25 | Asha has Maple 10:00 to 11:00, "Sprint planning" | Ben looks at Maple for that day | He sees the time and title, but not Asha's email |
 
 ## Questions
 
@@ -74,16 +84,13 @@ A booking has one date, so it cannot run past midnight.
 | Where do ongoing and cancelled bookings appear? | Ongoing ones stay under Upcoming until they end. Cancelled ones stay in the list with a label |
 | What if someone cancels another person's booking? | 404 |
 | How are times stored? | In UTC, using one office time zone set in configuration |
+| Which time zone is the office in? | India (Asia/Kolkata). It is a setting, so it can change without touching the code |
+| Does the capacity filter mean "at least"? | Yes, 6 shows rooms for 6 or more |
+| If two kinds of equipment are picked, must a room have both? | Yes |
+| Does a room's day view show who booked it? | No, only the time and title, because the email is what lets someone cancel |
+| Do capital letters matter in emails? | No, Asha@example.com and asha@example.com are the same person |
+| What happens if someone cancels a booking twice? | 409: it is already cancelled |
 
 ### Still open
 
-Each suggestion is only a suggestion until someone decides.
-
-| Question | Suggestion | Needed before |
-|---|---|---|
-| Which time zone is the office in? | None, we need the real answer | Room availability |
-| Does the capacity filter mean "at least"? | Yes, 6 shows rooms for 6 or more | Room list |
-| If two kinds of equipment are picked, must a room have both? | Yes | Room list |
-| Does a room's day view show who booked it? | No, only the time and title, because the email is what lets someone cancel | Room availability |
-| Is Asha@example.com the same person as asha@example.com? | Yes, ignore capital letters | Create booking |
-| What happens if someone cancels a booking twice? | 409: it is already cancelled | My bookings |
+None right now. Add new questions here as they come up.
