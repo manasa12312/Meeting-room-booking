@@ -1,16 +1,7 @@
 .booking-form {
   display: grid;
   gap: var(--space-medium);
-  padding: var(--space-large);
-  background: var(--color-surface);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-large);
-  scroll-margin-top: var(--space-medium);
-}
-
-.booking-date {
-  margin-top: calc(-1 * var(--space-medium));
-  color: var(--color-text-quiet);
+  align-content: start;
 }
 
 .booking-times {
@@ -23,8 +14,8 @@
 .form-error,
 .form-success {
   padding: 0.75rem var(--space-medium);
-  border-radius: var(--radius-small);
-  font-weight: 600;
+  border-radius: var(--radius);
+  font-weight: 550;
 }
 
 .form-error {
@@ -33,8 +24,8 @@
 }
 
 .form-success {
-  background: var(--color-brand-tint);
-  color: var(--color-brand-dark);
+  background: var(--color-ink);
+  color: var(--color-text-on-ink);
 }
 
 /* My bookings */
@@ -42,52 +33,72 @@
 .email-form {
   display: grid;
   gap: var(--space-medium);
-  max-width: 32rem;
-  margin: var(--space-large) 0;
+  width: min(100%, 30rem);
 }
 
 .organizer-bookings {
   display: grid;
   gap: var(--space-huge);
+}
+
+.form-success + .organizer-bookings,
+.form-error + .organizer-bookings {
   margin-top: var(--space-large);
 }
 
 .booking-list {
-  display: grid;
-  gap: var(--space-medium);
   margin: var(--space-medium) 0 0;
   padding: 0;
+  border-top: 2px solid var(--color-ink);
   list-style: none;
 }
 
 .booking-card {
   display: grid;
   gap: var(--space-medium);
-  padding: var(--space-large);
-  background: var(--color-surface);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-large);
+  padding-block: 1.25rem;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.booking-day {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  color: var(--color-ink-quiet);
+  font-size: 0.9375rem;
+  line-height: 1.3;
+}
+
+.booking-day-number {
+  min-width: 3.5rem;
+  color: var(--color-ink);
+  font-size: 3rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.04em;
 }
 
 .booking-card h4 {
-  margin: 0;
-  font-size: 1.125rem;
+  font-size: 1.375rem;
+  font-weight: 550;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
   overflow-wrap: anywhere;
 }
 
 .booking-time {
-  font-size: 1.125rem;
-  font-weight: 650;
+  font-weight: 600;
 }
 
-.is-cancelled {
-  background: transparent;
+.is-cancelled .booking-day-number {
+  color: var(--color-ink-quiet);
 }
 
 .is-cancelled h4,
 .is-cancelled .booking-time {
-  color: var(--color-text-quiet);
+  color: var(--color-ink-quiet);
   text-decoration: line-through;
+  text-decoration-thickness: 1px;
 }
 
 .booking-label {
@@ -101,9 +112,12 @@
   align-items: center;
   width: fit-content;
   min-height: var(--touch-size);
-  color: var(--color-brand);
-  font-weight: 600;
+  color: var(--color-ink-quiet);
   cursor: pointer;
+}
+
+.booking-card summary:hover {
+  color: var(--color-ink);
 }
 
 /* A small arrow that points down when the details are open. */
@@ -111,7 +125,7 @@
   width: 0.5rem;
   height: 0.5rem;
   border: solid;
-  border-width: 0 2px 2px 0;
+  border-width: 0 1.5px 1.5px 0;
   rotate: -45deg;
   content: '';
 }
@@ -124,19 +138,11 @@
   display: grid;
   grid-template-columns: auto 1fr;
   gap: var(--space-tiny) var(--space-medium);
-  margin: 0 0 var(--space-small);
+  margin-bottom: var(--space-small);
 }
 
 .booking-card dt {
-  color: var(--color-text-quiet);
-}
-
-.booking-card dd {
-  margin: 0;
-}
-
-.booking-card details {
-  margin-bottom: calc(-1 * var(--space-small));
+  color: var(--color-ink-quiet);
 }
 
 .booking-cancel {
@@ -146,12 +152,6 @@
 }
 
 @media (min-width: 48rem) {
-  /* Keeps the form in view while scrolling through the day. */
-  .booking-form {
-    position: sticky;
-    top: var(--space-medium);
-  }
-
   .email-form {
     grid-template-columns: 1fr auto;
     align-items: start;
@@ -163,7 +163,7 @@
   }
 
   .booking-card {
-    grid-template-columns: 14rem 1fr auto;
+    grid-template-columns: 15rem 1fr auto;
     align-items: start;
   }
 }

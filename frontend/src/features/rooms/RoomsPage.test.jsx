@@ -5,7 +5,21 @@ import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { BIRCH, CEDAR, MAPLE } from '../../test/sampleRooms.js';
 import RoomsPage from './RoomsPage.jsx';
-import { NO_FILTERS } from './filterRooms.js';
+import { NO_FILTERS } from './matchesFilters.js';
+
+const MONDAY = '2026-12-28';
+const FREE_DAY = [
+  { startTime: '08:00', endTime: '20:00', status: 'FREE', title: null },
+];
+const BOOKED_MORNING = [
+  {
+    startTime: '08:00',
+    endTime: '12:00',
+    status: 'BOOKED',
+    title: 'Workshop',
+  },
+  { startTime: '12:00', endTime: '20:00', status: 'FREE', title: null },
+];
 
 const fetchMock = vi.fn();
 
@@ -19,19 +33,36 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+/** Answers like the backend: the list of rooms, or the times of one room. */
+function answerWith(rooms) {
+  return async (url) => {
+    const room = rooms.find(({ id }) => url.includes(`/rooms/${id}/`));
+    if (!room) return Response.json(rooms);
+    const [, date = MONDAY] = url.split('date=');
+    const slots = room === MAPLE ? BOOKED_MORNING : FREE_DAY;
+    return Response.json({ room, date, firstBookableTime: '08:00', slots });
+  };
+}
+
 function RoomsPageWithFilters() {
   const [filters, setFilters] = useState(NO_FILTERS);
+  const [pickedDate, setPickedDate] = useState('');
   return (
     <MemoryRouter>
-      <RoomsPage filters={filters} onFiltersChange={setFilters} />
+      <RoomsPage
+        filters={filters}
+        onFiltersChange={setFilters}
+        pickedDate={pickedDate}
+        onDateChange={setPickedDate}
+      />
     </MemoryRouter>
   );
 }
 
 async function renderLoadedPage() {
-  fetchMock.mockResolvedValue(Response.json([BIRCH, CEDAR, MAPLE]));
+  fetchMock.mockImplementation(answerWith([BIRCH, CEDAR, MAPLE]));
   render(<RoomsPageWithFilters />);
-  await screen.findByText('Showing 3 of 3 rooms');
+  await screen.findByText(/Showing 3 of 3 rooms on Monday,? 28 December 2026/);
 }
 
 function shownRoomNames() {
@@ -48,11 +79,7 @@ test('shows the name, location, capacity and equipment of a room', async () => {
     .find((card) => within(card).queryByRole('heading', { name: 'Maple' }));
 
   expect(mapleCard).toHaveTextContent('Floor 2, up to 8 people');
-  expect(
-    within(mapleCard)
-      .getAllByRole('listitem')
-      .map((equipment) => equipment.textContent),
-  ).toEqual(['Display', 'Whiteboard']);
+  expect(mapleCard).toHaveTextContent('Display, Whiteboard');
 });
 
 test('shows a loading message while rooms load', () => {
@@ -74,7 +101,7 @@ test('shows a message when there are no rooms', async () => {
 test('loads the rooms after trying again when the first load fails', async () => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
   fetchMock.mockResolvedValueOnce(new Response(null, { status: 500 }));
-  fetchMock.mockResolvedValueOnce(Response.json([MAPLE]));
+  fetchMock.mockImplementation(answerWith([MAPLE]));
   render(<RoomsPageWithFilters />);
 
   expect(await screen.findByRole('alert')).toHaveTextContent(
@@ -108,4 +135,49 @@ test('brings every room back when the filters are cleared', async () => {
 
   expect(shownRoomNames()).toEqual(['Birch', 'Cedar', 'Maple']);
   expect(screen.getByLabelText('Name or location')).toHaveValue('');
+});
+
+test('says when every room is free', async () => {
+  await renderLoadedPage();
+
+  expect(screen.getAllByText('Free all day')).toHaveLength(2);
+  expect(screen.getByText('12:00 to 20:00')).toBeVisible();
+  expect(screen.getByLabelText('Date')).toHaveValue(MONDAY);
+  expect(screen.getByRole('link', { name: 'Book Maple' })).toHaveAttribute(
+    'href',
+    '/rooms/1',
+  );
+});
+
+test('says so when a room has no free times', async () => {
+  const slots = [
+    { startTime: '08:00', endTime: '20:00', status: 'BOOKED', title: 'Fair' },
+  ];
+  fetchMock.mockImplementation(async (url) =>
+    Response.json(
+      url.includes('/availability')
+        ? { room: MAPLE, date: MONDAY, firstBookableTime: '08:00', slots }
+        : [MAPLE],
+    ),
+  );
+  render(<RoomsPageWithFilters />);
+
+  expect(await screen.findByText('No free times on this day')).toBeVisible();
+  expect(screen.getByRole('link', { name: 'See Maple' })).toBeVisible();
+});
+
+test('shows every room on another date when one is picked', async () => {
+  await renderLoadedPage();
+
+  await userEvent.type(screen.getByLabelText('Date'), '2026-12-29', {
+    initialSelectionStart: 0,
+    initialSelectionEnd: MONDAY.length,
+  });
+
+  expect(
+    await screen.findByText(/3 rooms on Tuesday,? 29 December 2026/),
+  ).toBeVisible();
+  expect(fetchMock.mock.calls.at(-1)[0]).toBe(
+    '/api/v1/rooms/1/availability?date=2026-12-29',
+  );
 });

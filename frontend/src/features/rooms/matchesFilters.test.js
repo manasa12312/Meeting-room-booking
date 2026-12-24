@@ -1,11 +1,13 @@
 import { expect, test } from 'vitest';
 import { BIRCH, CEDAR, MAPLE } from '../../test/sampleRooms.js';
-import { NO_FILTERS, filterRooms } from './filterRooms.js';
+import { NO_FILTERS, matchesFilters } from './matchesFilters.js';
 
 const ROOMS = [BIRCH, CEDAR, MAPLE];
 
 function roomsMatching(filters) {
-  return filterRooms(ROOMS, { ...NO_FILTERS, ...filters });
+  return ROOMS.filter((room) =>
+    matchesFilters(room, { ...NO_FILTERS, ...filters }),
+  );
 }
 
 test('keeps every room when no filter is set', () => {

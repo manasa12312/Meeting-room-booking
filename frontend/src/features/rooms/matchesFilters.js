@@ -4,12 +4,11 @@ export const NO_FILTERS = {
   requiredEquipment: [],
 };
 
-export function filterRooms(rooms, filters) {
-  return rooms.filter(
-    (room) =>
-      matchesSearch(room, filters.searchText) &&
-      room.capacity >= Number(filters.minCapacity) &&
-      filters.requiredEquipment.every((equipmentKey) => room[equipmentKey]),
+export function matchesFilters(room, filters) {
+  return (
+    matchesSearch(room, filters.searchText) &&
+    room.capacity >= Number(filters.minCapacity) &&
+    filters.requiredEquipment.every((equipmentKey) => room[equipmentKey])
   );
 }
 

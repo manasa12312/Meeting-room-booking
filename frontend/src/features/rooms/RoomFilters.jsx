@@ -1,6 +1,7 @@
+import DateField from '../../shared/DateField.jsx';
 import { EQUIPMENT } from './equipment.js';
 
-export default function RoomFilters({ filters, onChange }) {
+export default function RoomFilters({ date, onDateChange, filters, onChange }) {
   function handleEquipmentToggle(equipmentKey) {
     const isPicked = filters.requiredEquipment.includes(equipmentKey);
     const requiredEquipment = isPicked
@@ -11,17 +12,7 @@ export default function RoomFilters({ filters, onChange }) {
 
   return (
     <search className="room-filters">
-      <div className="field">
-        <label htmlFor="room-search">Name or location</label>
-        <input
-          id="room-search"
-          type="search"
-          value={filters.searchText}
-          onChange={(event) =>
-            onChange({ ...filters, searchText: event.target.value })
-          }
-        />
-      </div>
+      <DateField date={date} onDateChange={onDateChange} />
 
       <div className="field">
         <label htmlFor="room-capacity">Number of people</label>
@@ -36,18 +27,32 @@ export default function RoomFilters({ filters, onChange }) {
         />
       </div>
 
+      <div className="field room-search">
+        <label htmlFor="room-search">Name or location</label>
+        <input
+          id="room-search"
+          type="search"
+          value={filters.searchText}
+          onChange={(event) =>
+            onChange({ ...filters, searchText: event.target.value })
+          }
+        />
+      </div>
+
       <fieldset>
         <legend>Equipment needed</legend>
-        {EQUIPMENT.map(({ key, label }) => (
-          <label key={key} className="equipment-choice">
-            <input
-              type="checkbox"
-              checked={filters.requiredEquipment.includes(key)}
-              onChange={() => handleEquipmentToggle(key)}
-            />
-            {label}
-          </label>
-        ))}
+        <div className="equipment-choices">
+          {EQUIPMENT.map(({ key, label }) => (
+            <label key={key} className="equipment-choice">
+              <input
+                type="checkbox"
+                checked={filters.requiredEquipment.includes(key)}
+                onChange={() => handleEquipmentToggle(key)}
+              />
+              {label}
+            </label>
+          ))}
+        </div>
       </fieldset>
     </search>
   );

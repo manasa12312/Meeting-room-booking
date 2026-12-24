@@ -2,7 +2,15 @@ import { getJson } from '../../shared/apiClient.js';
 
 const ROOMS_URL = '/api/v1/rooms';
 
-export function fetchRooms(signal) {
+/** Loads every room with its times for one day. The day comes per room from the backend. */
+export async function fetchRoomDays(date, signal) {
+  const rooms = await fetchRooms(signal);
+  return Promise.all(
+    rooms.map((room) => fetchRoomAvailability(room.id, date, signal)),
+  );
+}
+
+function fetchRooms(signal) {
   return getJson(ROOMS_URL, signal);
 }
 

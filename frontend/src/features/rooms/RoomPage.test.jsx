@@ -56,7 +56,12 @@ function RoomPageWithDate() {
         <Route
           path="/rooms/:roomId"
           element={
-            <RoomPage pickedDate={pickedDate} onDateChange={setPickedDate} />
+            <RoomPage
+              pickedDate={pickedDate}
+              onDateChange={setPickedDate}
+              organizerEmail=""
+              onOrganizerEmailChange={() => {}}
+            />
           }
         />
       </Routes>
@@ -77,10 +82,10 @@ test('shows which times are free, booked and already passed', async () => {
     await screen.findByRole('heading', { name: MONDAY_HEADING }),
   ).toBeVisible();
   expect(shownSlots()).toEqual([
-    'Already passed08:00 to 09:00',
-    'Free09:00 to 10:00',
-    'Booked10:00 to 11:00Sprint planning',
-    'Free11:00 to 20:00',
+    '08:00 to 09:00Already passed',
+    '09:00 to 10:00Free',
+    '10:00 to 11:00Booked: Sprint planning',
+    '11:00 to 20:00Free',
   ]);
 });
 
@@ -88,7 +93,7 @@ test('opens on the office’s today, as told by the backend', async () => {
   fetchMock.mockResolvedValue(Response.json(MONDAY));
 
   render(<RoomPageWithDate />);
-  await screen.findByRole('heading', { name: 'Maple' });
+  await screen.findByRole('heading', { name: 'Book Maple' });
 
   expect(fetchMock.mock.calls[0][0]).toBe('/api/v1/rooms/1/availability');
   expect(screen.getByLabelText('Date')).toHaveValue('2026-12-28');
@@ -108,7 +113,7 @@ test('shows the times for another date when one is picked', async () => {
   expect(
     await screen.findByRole('heading', { name: TUESDAY_HEADING }),
   ).toBeVisible();
-  expect(shownSlots()).toEqual(['Free08:00 to 20:00']);
+  expect(shownSlots()).toEqual(['08:00 to 20:00Free']);
   expect(fetchMock.mock.calls[1][0]).toBe(
     '/api/v1/rooms/1/availability?date=2026-12-29',
   );
@@ -184,7 +189,7 @@ test('shows the new times after someone else took the slot first', async () => {
   await userEvent.type(screen.getByLabelText('Your email'), 'asha@example.com');
   await userEvent.click(screen.getByRole('button', { name: 'Book room' }));
 
-  expect(await screen.findByText('Team lunch')).toBeVisible();
+  expect(await screen.findByText('Booked: Team lunch')).toBeVisible();
   expect(screen.getByRole('alert')).toHaveTextContent(
     'This room is already booked.',
   );
@@ -202,14 +207,13 @@ test('offers only the times that can still be booked today', async () => {
   expect(startTime).not.toHaveTextContent('19:15');
 });
 
-test('offers no shortcut to the form when the day is over', async () => {
-  fetchMock.mockResolvedValueOnce(
-    Response.json({ ...TUESDAY, firstBookableTime: '20:00' }),
-  );
+test('offers no time that is already booked', async () => {
+  fetchMock.mockResolvedValueOnce(Response.json(MONDAY));
   render(<RoomPageWithDate />);
+  await screen.findByRole('heading', { name: MONDAY_HEADING });
 
-  expect(await screen.findByText(/too late to book this day/)).toBeVisible();
-  expect(
-    screen.queryByRole('link', { name: 'Book this room' }),
-  ).not.toBeInTheDocument();
+  const startTime = screen.getByLabelText('Start time');
+  expect(startTime).toHaveTextContent('09:45');
+  expect(startTime).not.toHaveTextContent('10:00');
+  expect(startTime).toHaveTextContent('11:00');
 });
