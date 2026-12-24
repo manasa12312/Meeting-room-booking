@@ -49,8 +49,12 @@ public class AvailabilityService {
         List<Booking> bookings =
                 bookingRepository.findActiveBookingsForDay(
                         roomId, startOfDay(date), startOfDay(date.plusDays(1)));
+        LocalTime firstBookableTime = findFirstBookableTime(date);
         return new RoomAvailabilityResponse(
-                RoomResponse.from(room), date, createSlots(bookings, findFirstBookableTime(date)));
+                RoomResponse.from(room),
+                date,
+                firstBookableTime,
+                createSlots(bookings, firstBookableTime));
     }
 
     /** Walks through the day in order, filling the gaps between bookings. */
