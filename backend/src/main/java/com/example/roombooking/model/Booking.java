@@ -40,8 +40,20 @@ public class Booking {
         this.endTime = endTime;
     }
 
+    public Long getId() {
+        return id;
+    }
+
+    public Room getRoom() {
+        return room;
+    }
+
     public String getTitle() {
         return title;
+    }
+
+    public String getOrganizerEmail() {
+        return organizerEmail;
     }
 
     public Instant getStartTime() {

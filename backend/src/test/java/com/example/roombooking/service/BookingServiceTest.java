@@ -1,0 +1,222 @@
+package com.example.roombooking.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.AdditionalAnswers.returnsFirstArg;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import com.example.roombooking.dto.BookingResponse;
+import com.example.roombooking.dto.CreateBookingRequest;
+import com.example.roombooking.exception.BookingConflictException;
+import com.example.roombooking.exception.BookingInPastException;
+import com.example.roombooking.exception.InvalidBookingTimeException;
+import com.example.roombooking.exception.RoomNotFoundException;
+import com.example.roombooking.model.Booking;
+import com.example.roombooking.model.Room;
+import com.example.roombooking.repository.BookingRepository;
+import com.example.roombooking.repository.RoomRepository;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+/** As in the domain guide, "now" is Monday 09:00 in office time. */
+@ExtendWith(MockitoExtension.class)
+class BookingServiceTest {
+
+    private static final ZoneId OFFICE_TIME_ZONE = ZoneId.of("Asia/Kolkata");
+    private static final LocalDate MONDAY = LocalDate.of(2026, 12, 28);
+    private static final Instant MONDAY_START = Instant.parse("2026-12-27T18:30:00Z");
+    private static final Instant TUESDAY_START = Instant.parse("2026-12-28T18:30:00Z");
+    private static final Long MAPLE_ID = 1L;
+    private static final Room MAPLE = new Room(MAPLE_ID, "Maple", 8, "Floor 2", true, true, false);
+
+    @Mock private RoomRepository roomRepository;
+    @Mock private BookingRepository bookingRepository;
+
+    private BookingService bookingService;
+
+    @BeforeEach
+    void setNowToMondayMorning() {
+        Clock fixedClock = Clock.fixed(mondayAt("09:00"), OFFICE_TIME_ZONE);
+        bookingService = new BookingService(roomRepository, bookingRepository, fixedClock);
+    }
+
+    @Test
+    void shouldCreateBookingWhenRoomIsFree() {
+        givenMapleBookings();
+        givenSavingWorks();
+
+        BookingResponse booking = bookingService.createBooking(request("10:00", "11:00"));
+
+        assertThat(booking.room().name()).isEqualTo("Maple");
+        assertThat(booking.date()).isEqualTo(MONDAY);
+        assertThat(booking.startTime()).isEqualTo(LocalTime.of(10, 0));
+        assertThat(booking.endTime()).isEqualTo(LocalTime.of(11, 0));
+        assertThat(booking.title()).isEqualTo("Design review");
+    }
+
+    @Test
+    void shouldRejectBookingWhenTimesOverlap() {
+        givenMapleBookings(booking("10:00", "11:00"));
+
+        assertThatThrownBy(() -> bookingService.createBooking(request("10:30", "11:30")))
+                .isInstanceOf(BookingConflictException.class);
+        verify(bookingRepository, never()).save(any());
+    }
+
+    @ParameterizedTest(name = "{0} to {1}")
+    @CsvSource({"09:30, 10:30", "10:00, 11:00", "10:15, 10:45", "09:30, 11:30"})
+    void shouldRejectBookingWhenItSharesAnyTime(String start, String end) {
+        givenMapleBookings(booking("10:00", "11:00"));
+
+        assertThatThrownBy(() -> bookingService.createBooking(request(start, end)))
+                .isInstanceOf(BookingConflictException.class);
+    }
+
+    @Test
+    void shouldCreateBookingWhenItStartsAsAnotherEnds() {
+        givenMapleBookings(booking("10:00", "11:00"));
+        givenSavingWorks();
+
+        BookingResponse booking = bookingService.createBooking(request("11:00", "12:00"));
+
+        assertThat(booking.startTime()).isEqualTo(LocalTime.of(11, 0));
+    }
+
+    @Test
+    void shouldCreateBookingWhenItEndsAsAnotherStarts() {
+        givenMapleBookings(booking("10:00", "11:00"));
+        givenSavingWorks();
+
+        BookingResponse booking = bookingService.createBooking(request("09:00", "10:00"));
+
+        assertThat(booking.endTime()).isEqualTo(LocalTime.of(10, 0));
+    }
+
+    @ParameterizedTest(name = "{0} to {1}")
+    @CsvSource({"11:00, 10:00", "10:00, 10:00"})
+    void shouldRejectBookingWhenEndIsNotAfterStart(String start, String end) {
+        assertThatThrownBy(() -> bookingService.createBooking(request(start, end)))
+                .isInstanceOf(InvalidBookingTimeException.class)
+                .hasMessage("The end time must be after the start time.");
+    }
+
+    @ParameterizedTest(name = "{0} to {1}")
+    @CsvSource({"07:30, 08:30", "19:30, 20:30"})
+    void shouldRejectBookingWhenOutsideBookingHours(String start, String end) {
+        assertThatThrownBy(() -> bookingService.createBooking(request(start, end)))
+                .isInstanceOf(InvalidBookingTimeException.class)
+                .hasMessage("Rooms can be booked from 08:00 to 20:00.");
+    }
+
+    @ParameterizedTest(name = "{0} to {1}")
+    @CsvSource({"10:10, 11:00", "10:00, 11:10", "10:00:30, 11:00"})
+    void shouldRejectBookingWhenTimeIsNotOnStep(String start, String end) {
+        assertThatThrownBy(() -> bookingService.createBooking(request(start, end)))
+                .isInstanceOf(InvalidBookingTimeException.class)
+                .hasMessage("Times must be in steps of 15 minutes.");
+    }
+
+    @Test
+    void shouldCreateBookingWhenItLastsTheWholeDay() {
+        LocalDate tuesday = MONDAY.plusDays(1);
+        when(roomRepository.findByIdAndLock(MAPLE_ID)).thenReturn(Optional.of(MAPLE));
+        givenSavingWorks();
+
+        BookingResponse booking = bookingService.createBooking(request(tuesday, "08:00", "20:00"));
+
+        assertThat(booking.date()).isEqualTo(tuesday);
+    }
+
+    @Test
+    void shouldRejectBookingWhenItStartsEarlierToday() {
+        assertThatThrownBy(() -> bookingService.createBooking(request("08:30", "10:00")))
+                .isInstanceOf(BookingInPastException.class);
+    }
+
+    @Test
+    void shouldRejectBookingWhenDateHasPassed() {
+        LocalDate sunday = MONDAY.minusDays(1);
+
+        assertThatThrownBy(() -> bookingService.createBooking(request(sunday, "10:00", "11:00")))
+                .isInstanceOf(BookingInPastException.class);
+    }
+
+    @Test
+    void shouldCreateBookingWhenItStartsExactlyNow() {
+        givenMapleBookings();
+        givenSavingWorks();
+
+        BookingResponse booking = bookingService.createBooking(request("09:00", "10:00"));
+
+        assertThat(booking.startTime()).isEqualTo(LocalTime.of(9, 0));
+    }
+
+    @Test
+    void shouldRejectBookingWhenRoomDoesNotExist() {
+        when(roomRepository.findByIdAndLock(MAPLE_ID)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> bookingService.createBooking(request("10:00", "11:00")))
+                .isInstanceOf(RoomNotFoundException.class);
+    }
+
+    @Test
+    void shouldStoreEmailInLowercase() {
+        givenMapleBookings();
+        givenSavingWorks();
+        ArgumentCaptor<Booking> savedBooking = ArgumentCaptor.forClass(Booking.class);
+
+        bookingService.createBooking(request("10:00", "11:00"));
+
+        verify(bookingRepository).save(savedBooking.capture());
+        assertThat(savedBooking.getValue().getOrganizerEmail()).isEqualTo("asha@example.com");
+    }
+
+    private void givenMapleBookings(Booking... bookings) {
+        when(roomRepository.findByIdAndLock(MAPLE_ID)).thenReturn(Optional.of(MAPLE));
+        when(bookingRepository.findActiveBookingsForDay(MAPLE_ID, MONDAY_START, TUESDAY_START))
+                .thenReturn(List.of(bookings));
+    }
+
+    private void givenSavingWorks() {
+        when(bookingRepository.save(any())).then(returnsFirstArg());
+    }
+
+    private CreateBookingRequest request(String start, String end) {
+        return request(MONDAY, start, end);
+    }
+
+    private CreateBookingRequest request(LocalDate date, String start, String end) {
+        return new CreateBookingRequest(
+                MAPLE_ID,
+                date,
+                LocalTime.parse(start),
+                LocalTime.parse(end),
+                "Design review",
+                "Asha@Example.com");
+    }
+
+    private Booking booking(String start, String end) {
+        return new Booking(
+                MAPLE, "Sprint planning", "ben@example.com", mondayAt(start), mondayAt(end));
+    }
+
+    private Instant mondayAt(String time) {
+        return MONDAY.atTime(LocalTime.parse(time)).atZone(OFFICE_TIME_ZONE).toInstant();
+    }
+}
