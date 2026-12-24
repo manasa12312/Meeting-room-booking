@@ -1,0 +1,19 @@
+spring:
+  application:
+    name: room-booking
+  config:
+    # Lets local runs reuse the .env file in the repo root. Real environment variables win over it.
+    import: "optional:file:../.env[.properties]"
+  datasource:
+    url: jdbc:postgresql://${DB_HOST}:${DB_PORT}/${DB_NAME}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      # Flyway owns the tables. Hibernate only checks that the entities match them.
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
