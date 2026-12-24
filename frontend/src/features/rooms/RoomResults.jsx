@@ -1,6 +1,7 @@
+import LoadError from '../../shared/LoadError.jsx';
+import { LOAD_STATUS } from '../../shared/useLoader.js';
 import RoomCard from './RoomCard.jsx';
 import { filterRooms } from './filterRooms.js';
-import { LOAD_STATUS } from './useRooms.js';
 
 export default function RoomResults({
   rooms,
@@ -15,12 +16,7 @@ export default function RoomResults({
 
   if (loadStatus === LOAD_STATUS.FAILED) {
     return (
-      <div role="alert" className="message">
-        <p>We couldn’t load the rooms. Please try again.</p>
-        <button type="button" onClick={onRetry}>
-          Try again
-        </button>
-      </div>
+      <LoadError message="We couldn’t load the rooms." onRetry={onRetry} />
     );
   }
 
