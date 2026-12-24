@@ -6,9 +6,13 @@ import static com.example.roombooking.model.BookingRules.STEP_MINUTES;
 
 import com.example.roombooking.dto.BookingResponse;
 import com.example.roombooking.dto.CreateBookingRequest;
+import com.example.roombooking.dto.OrganizerBookingsResponse;
 import com.example.roombooking.dto.RoomResponse;
+import com.example.roombooking.exception.BookingAlreadyCancelledException;
+import com.example.roombooking.exception.BookingAlreadyStartedException;
 import com.example.roombooking.exception.BookingConflictException;
 import com.example.roombooking.exception.BookingInPastException;
+import com.example.roombooking.exception.BookingNotFoundException;
 import com.example.roombooking.exception.InvalidBookingTimeException;
 import com.example.roombooking.exception.RoomNotFoundException;
 import com.example.roombooking.model.Booking;
@@ -66,7 +70,42 @@ public class BookingService {
                                 normalizeEmail(request.organizerEmail()),
                                 startTime,
                                 endTime));
-        return toResponse(savedBooking);
+        return toResponse(savedBooking, officeClock.instant());
+    }
+
+    /** Cancelled bookings stay in both lists, so people can see that a cancel worked. */
+    public OrganizerBookingsResponse getOrganizerBookings(String organizerEmail) {
+        Instant now = officeClock.instant();
+        List<Booking> bookings =
+                bookingRepository.findOrganizerBookings(normalizeEmail(organizerEmail));
+        List<BookingResponse> upcoming =
+                bookings.stream()
+                        .filter(booking -> !hasEnded(booking, now))
+                        .map(booking -> toResponse(booking, now))
+                        .toList();
+        List<BookingResponse> past =
+                bookings.stream()
+                        .filter(booking -> hasEnded(booking, now))
+                        .map(booking -> toResponse(booking, now))
+                        .toList();
+        return new OrganizerBookingsResponse(upcoming, past.reversed());
+    }
+
+    /** Someone else's booking counts as not found, so nobody learns that it exists. */
+    @Transactional
+    public void cancelBooking(Long bookingId, String organizerEmail) {
+        Booking booking =
+                bookingRepository
+                        .findByIdAndOrganizerEmail(bookingId, normalizeEmail(organizerEmail))
+                        .orElseThrow(() -> new BookingNotFoundException(bookingId));
+        if (booking.isCancelled()) {
+            throw new BookingAlreadyCancelledException(bookingId);
+        }
+        if (hasStarted(booking, officeClock.instant())) {
+            throw new BookingAlreadyStartedException(bookingId);
+        }
+        // Hibernate saves the change when the transaction ends.
+        booking.cancel();
     }
 
     private void checkTimesFollowRules(LocalTime startTime, LocalTime endTime) {
@@ -98,19 +137,29 @@ public class BookingService {
                                 && endTime.isAfter(booking.getStartTime()));
     }
 
+    private boolean hasStarted(Booking booking, Instant now) {
+        return !booking.getStartTime().isAfter(now);
+    }
+
+    private boolean hasEnded(Booking booking, Instant now) {
+        return !booking.getEndTime().isAfter(now);
+    }
+
     /** Capital letters do not matter in emails, so they are always stored in lowercase. */
     private String normalizeEmail(String email) {
         return email.trim().toLowerCase(Locale.ROOT);
     }
 
-    private BookingResponse toResponse(Booking booking) {
+    private BookingResponse toResponse(Booking booking, Instant now) {
         return new BookingResponse(
                 booking.getId(),
                 RoomResponse.from(booking.getRoom()),
                 LocalDate.ofInstant(booking.getStartTime(), officeClock.getZone()),
                 LocalTime.ofInstant(booking.getStartTime(), officeClock.getZone()),
                 LocalTime.ofInstant(booking.getEndTime(), officeClock.getZone()),
-                booking.getTitle());
+                booking.getTitle(),
+                booking.isCancelled(),
+                !booking.isCancelled() && !hasStarted(booking, now));
     }
 
     private Instant startOfDay(LocalDate date) {

@@ -36,6 +36,30 @@ public class GlobalExceptionHandler {
                 "That time has already passed. Choose a later start time.");
     }
 
+    @ExceptionHandler(BookingNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleBookingNotFound(BookingNotFoundException exception) {
+        return createErrorResponse(
+                HttpStatus.NOT_FOUND, "BOOKING_NOT_FOUND", "We could not find that booking.");
+    }
+
+    @ExceptionHandler(BookingAlreadyCancelledException.class)
+    public ResponseEntity<ErrorResponse> handleBookingAlreadyCancelled(
+            BookingAlreadyCancelledException exception) {
+        return createErrorResponse(
+                HttpStatus.CONFLICT,
+                "BOOKING_ALREADY_CANCELLED",
+                "This booking is already cancelled.");
+    }
+
+    @ExceptionHandler(BookingAlreadyStartedException.class)
+    public ResponseEntity<ErrorResponse> handleBookingAlreadyStarted(
+            BookingAlreadyStartedException exception) {
+        return createErrorResponse(
+                HttpStatus.CONFLICT,
+                "BOOKING_ALREADY_STARTED",
+                "This booking has already started, so it can no longer be cancelled.");
+    }
+
     @ExceptionHandler(InvalidBookingTimeException.class)
     public ResponseEntity<ErrorResponse> handleInvalidBookingTime(
             InvalidBookingTimeException exception) {

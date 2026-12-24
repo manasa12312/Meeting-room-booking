@@ -11,7 +11,9 @@ public record BookingResponse(
         LocalDate date,
         @JsonFormat(pattern = TIME_FORMAT) LocalTime startTime,
         @JsonFormat(pattern = TIME_FORMAT) LocalTime endTime,
-        String title) {
+        String title,
+        boolean isCancelled,
+        boolean canCancel) {
 
     private static final String TIME_FORMAT = "HH:mm";
 }

@@ -4,6 +4,7 @@ import { HTTP_NOT_FOUND } from '../../shared/apiClient.js';
 import { useLoader } from '../../shared/useLoader.js';
 import BookingForm from '../bookings/BookingForm.jsx';
 import { BOOKING_FORM_ID } from '../bookings/bookingFormId.js';
+import { isDayOver } from '../bookings/bookingTimes.js';
 import DaySchedule from './DaySchedule.jsx';
 import RoomPlan from './RoomPlan.jsx';
 import { fetchRoomAvailability } from './roomsApi.js';
@@ -57,7 +58,7 @@ export default function RoomPage({ pickedDate, onDateChange }) {
               onChange={(event) => onDateChange(event.target.value)}
             />
           </div>
-          {availability && (
+          {availability && !isDayOver(availability.firstBookableTime) && (
             <a className="book-link" href={`#${BOOKING_FORM_ID}`}>
               Book this room
             </a>

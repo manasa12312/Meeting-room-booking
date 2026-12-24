@@ -63,4 +63,12 @@ public class Booking {
     public Instant getEndTime() {
         return endTime;
     }
+
+    public boolean isCancelled() {
+        return isCancelled;
+    }
+
+    public void cancel() {
+        isCancelled = true;
+    }
 }

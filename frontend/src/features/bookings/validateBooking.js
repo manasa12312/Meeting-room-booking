@@ -18,11 +18,19 @@ export function validateBooking({ startTime, endTime, title, organizerEmail }) {
     fieldErrors.title = 'Enter a title.';
   }
 
-  if (!organizerEmail.trim()) {
-    fieldErrors.organizerEmail = 'Enter your email.';
-  } else if (!EMAIL_PATTERN.test(organizerEmail.trim())) {
-    fieldErrors.organizerEmail = 'Enter a full email, like asha@example.com.';
+  const emailError = findEmailError(organizerEmail);
+  if (emailError) {
+    fieldErrors.organizerEmail = emailError;
   }
 
   return fieldErrors;
+}
+
+/** Returns a message, or undefined when the email is fine. */
+export function findEmailError(email) {
+  if (!email.trim()) return 'Enter your email.';
+  if (!EMAIL_PATTERN.test(email.trim())) {
+    return 'Enter a full email, like asha@example.com.';
+  }
+  return undefined;
 }
