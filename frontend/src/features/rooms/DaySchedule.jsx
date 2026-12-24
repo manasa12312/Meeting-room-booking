@@ -1,18 +1,16 @@
-import { createHourMarks, toTimelineRows } from './timeline.js';
 import LoadError from '../../shared/LoadError.jsx';
 import { formatDate } from '../../shared/formatDate.js';
 import { LOAD_STATUS } from '../../shared/useLoader.js';
+import DayStrip from './DayStrip.jsx';
+import HourMarks from './HourMarks.jsx';
 
-const SLOT_STATUS = { FREE: 'FREE', BOOKED: 'BOOKED', PASSED: 'PASSED' };
-
-const SLOT_LABELS = {
-  [SLOT_STATUS.FREE]: 'Free',
-  [SLOT_STATUS.BOOKED]: 'Booked',
-  [SLOT_STATUS.PASSED]: 'Already passed',
-};
-
-/** Slots have no id, but no two slots in a day start at the same time. */
-export default function DaySchedule({ availability, loadStatus, onRetry }) {
+export default function DaySchedule({
+  availability,
+  loadStatus,
+  pickedTimes,
+  onPickTimes,
+  onRetry,
+}) {
   if (loadStatus === LOAD_STATUS.LOADING) {
     return <p role="status">Loading times...</p>;
   }
@@ -23,37 +21,21 @@ export default function DaySchedule({ availability, loadStatus, onRetry }) {
     );
   }
 
+  const { date, slots } = availability;
+
   return (
     <section aria-labelledby="schedule-heading">
-      <h3 id="schedule-heading">{formatDate(availability.date)}</h3>
-      <div className="timeline">
-        {createHourMarks(availability.slots).map(({ hour, gridRow }) => (
-          <span
-            key={hour}
-            className="timeline-hour"
-            style={{ gridRow }}
-            aria-hidden="true"
-          >
-            {hour}
-          </span>
-        ))}
-        <ul className="time-slots">
-          {availability.slots.map((slot) => (
-            <li
-              key={slot.startTime}
-              className={`time-slot time-slot-${slot.status.toLowerCase()}`}
-              style={{ gridRow: toTimelineRows(slot, availability.slots) }}
-            >
-              <strong>{SLOT_LABELS[slot.status]}</strong>
-              <span>
-                {slot.startTime} to {slot.endTime}
-              </span>
-              {slot.title && <span className="slot-title">{slot.title}</span>}
-            </li>
-          ))}
-        </ul>
+      <div className="schedule-top">
+        <h3 id="schedule-heading">{formatDate(date)}</h3>
+        <p className="quiet">Pick a free time to book it. Black is booked.</p>
       </div>
-      <p className="quiet">All times are office time.</p>
+      <HourMarks slots={slots} />
+      <DayStrip
+        label="Times"
+        slots={slots}
+        pickedTimes={pickedTimes}
+        onPickTimes={onPickTimes}
+      />
     </section>
   );
 }

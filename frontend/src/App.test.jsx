@@ -9,7 +9,7 @@ beforeEach(() => {
   vi.stubGlobal('fetch', async (url) =>
     url.includes('/availability')
       ? Response.json({
-          room: MAPLE,
+          room: url.includes('/rooms/2/') ? CEDAR : MAPLE,
           date: '2026-12-28',
           firstBookableTime: '08:00',
           slots: [],
@@ -42,9 +42,7 @@ test('keeps the filters after looking at a room and going back', async () => {
   await screen.findByText('Showing 2 of 2 rooms');
   await userEvent.type(screen.getByLabelText('Name or location'), 'maple');
 
-  await userEvent.click(
-    screen.getByRole('link', { name: 'See times for Maple' }),
-  );
+  await userEvent.click(screen.getByRole('link', { name: 'Maple' }));
   await screen.findByRole('heading', { level: 2, name: 'Maple' });
   await userEvent.click(screen.getByRole('link', { name: 'Back to rooms' }));
 

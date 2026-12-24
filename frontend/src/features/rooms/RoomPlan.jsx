@@ -1,38 +1,55 @@
-const PLAN_HEIGHT = 112;
-const MIN_PLAN_WIDTH = 256;
-const SEAT_WIDTH = 17;
-const TABLE_HEIGHT = 34;
-const TABLE_MARGIN = 16;
-const CHAIR_DISTANCE = 11;
-const WALL_GAP = 8;
+const PLAN_HEIGHT = 96;
+/** Wide enough for the largest room, so a bigger room is also drawn bigger. */
+const DRAWING_WIDTH = 208;
+const SEAT_WIDTH = 13;
+const CHAIR_WIDTH = 8;
+const TABLE_HEIGHT = 22;
+const CHAIR_DISTANCE = 8;
+const SPACE_AROUND_TABLE = 26;
+const DOOR_WIDTH = 16;
 
 /**
- * A small floor plan drawn from the room's details: one chair per person, a display on
- * the left wall, a camera next to it and a whiteboard on the top wall.
- * It is hidden from screen readers, because the page says the same in words.
+ * A sketch drawn from the room's details: one chair per person, a display on the left
+ * wall, a camera next to it and a whiteboard on the top wall. The door is only there to
+ * make it read as a room. It is hidden from screen readers, as the page says it in words.
  */
 export default function RoomPlan({ room }) {
   const seatsAbove = Math.ceil(room.capacity / 2);
   const seatsBelow = room.capacity - seatsAbove;
-  const tableWidth = seatsAbove * SEAT_WIDTH + TABLE_MARGIN;
-  const planWidth = Math.max(MIN_PLAN_WIDTH, tableWidth + 4 * TABLE_MARGIN);
-  const centerX = planWidth / 2;
+  const tableWidth = seatsAbove * SEAT_WIDTH + SEAT_WIDTH / 2;
+  const roomWidth = tableWidth + 2 * SPACE_AROUND_TABLE;
+  const drawingWidth = Math.max(DRAWING_WIDTH, roomWidth + 4);
+  const left = (drawingWidth - roomWidth) / 2;
+  const right = left + roomWidth;
+  const top = 3;
+  const bottom = PLAN_HEIGHT - 3;
+  const centerX = drawingWidth / 2;
   const centerY = PLAN_HEIGHT / 2;
   const chairOffset = TABLE_HEIGHT / 2 + CHAIR_DISTANCE;
+  const doorEnd = right - 5;
+  const doorStart = doorEnd - DOOR_WIDTH;
 
   return (
     <svg
       className="room-plan"
-      viewBox={`0 0 ${planWidth} ${PLAN_HEIGHT}`}
+      viewBox={`0 0 ${drawingWidth} ${PLAN_HEIGHT}`}
+      preserveAspectRatio="xMinYMid"
       aria-hidden="true"
     >
+      <path
+        className="room-plan-walls"
+        d={`M ${doorStart} ${bottom} H ${left} V ${top} H ${right} V ${bottom} H ${doorEnd}`}
+      />
+      <path
+        className="room-plan-door"
+        d={`M ${doorEnd} ${bottom} V ${bottom - DOOR_WIDTH} A ${DOOR_WIDTH} ${DOOR_WIDTH} 0 0 0 ${doorStart} ${bottom}`}
+      />
       <rect
         className="room-plan-table"
         x={centerX - tableWidth / 2}
         y={centerY - TABLE_HEIGHT / 2}
         width={tableWidth}
         height={TABLE_HEIGHT}
-        rx="7"
       />
       <ChairRow
         seats={seatsAbove}
@@ -45,42 +62,40 @@ export default function RoomPlan({ room }) {
         y={centerY + chairOffset}
       />
       {room.hasDisplay && (
-        <rect
+        <path
           className="room-plan-display"
-          x={WALL_GAP}
-          y={centerY - 22}
-          width="5"
-          height="44"
-          rx="2"
+          d={`M ${left + 5} ${centerY - 15} V ${centerY + 15}`}
         />
       )}
       {room.hasVideoCall && (
-        <circle className="room-plan-camera" cx="22" cy={centerY} r="4" />
+        <circle
+          className="room-plan-camera"
+          cx={left + 11}
+          cy={centerY}
+          r="2.5"
+        />
       )}
       {room.hasWhiteboard && (
-        <rect
+        <path
           className="room-plan-whiteboard"
-          x={centerX - 35}
-          y={WALL_GAP}
-          width="70"
-          height="6"
-          rx="2"
+          d={`M ${centerX - 20} ${top + 5} H ${centerX + 20}`}
         />
       )}
     </svg>
   );
 }
 
-/** Draws the chairs as one dotted line, where every dot is a chair. */
+/** Draws the chairs as one dashed line, where every dash is a chair. */
 function ChairRow({ seats, centerX, y }) {
   if (seats === 0) return null;
-  const distanceToEnds = ((seats - 1) * SEAT_WIDTH) / 2;
+  const gap = SEAT_WIDTH - CHAIR_WIDTH;
+  const rowWidth = seats * SEAT_WIDTH - gap;
 
   return (
     <path
       className="room-plan-chairs"
-      d={`M ${centerX - distanceToEnds} ${y} H ${centerX + distanceToEnds + 0.1}`}
-      strokeDasharray={`0 ${SEAT_WIDTH}`}
+      d={`M ${centerX - rowWidth / 2} ${y} h ${rowWidth}`}
+      strokeDasharray={`${CHAIR_WIDTH} ${gap}`}
     />
   );
 }

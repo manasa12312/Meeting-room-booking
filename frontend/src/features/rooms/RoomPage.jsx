@@ -1,17 +1,26 @@
-import { useCallback } from 'react';
-import { Link, useParams } from 'react-router';
+import { useCallback, useRef, useState } from 'react';
+import { Link, useLocation, useParams } from 'react-router';
 import { HTTP_NOT_FOUND } from '../../shared/apiClient.js';
+import DayPicker from '../../shared/DayPicker.jsx';
 import { useLoader } from '../../shared/useLoader.js';
 import BookingForm from '../bookings/BookingForm.jsx';
-import { BOOKING_FORM_ID } from '../bookings/bookingFormId.js';
-import { isDayOver } from '../bookings/bookingTimes.js';
+import { NO_TIMES } from '../bookings/bookingTimes.js';
 import DaySchedule from './DaySchedule.jsx';
-import RoomPlan from './RoomPlan.jsx';
+import RoomFacts from './RoomFacts.jsx';
 import { fetchRoomAvailability } from './roomsApi.js';
 import './rooms.css';
 
-export default function RoomPage({ pickedDate, onDateChange }) {
+export default function RoomPage({
+  pickedDate,
+  onDateChange,
+  organizerEmail,
+  onOrganizerEmailChange,
+}) {
   const { roomId } = useParams();
+  // The room list passes on the time that was picked there.
+  const { state: timesFromList } = useLocation();
+  const [pickedTimes, setPickedTimes] = useState(timesFromList ?? NO_TIMES);
+  const titleInputRef = useRef(null);
   const loadAvailability = useCallback(
     (signal) => fetchRoomAvailability(roomId, pickedDate, signal),
     [roomId, pickedDate],
@@ -25,56 +34,53 @@ export default function RoomPage({ pickedDate, onDateChange }) {
 
   if (error?.status === HTTP_NOT_FOUND) {
     return (
-      <>
+      <div className="band">
         <p role="alert">We couldn’t find that room.</p>
         <Link to="/">Back to rooms</Link>
-      </>
+      </div>
     );
   }
 
+  function handlePickTimes(newTimes) {
+    setPickedTimes(newTimes);
+    // The title is what is left to fill in. This also brings the form into view on a phone.
+    titleInputRef.current?.focus();
+  }
+
   const shownDate = pickedDate || availability?.date || '';
+  const room = availability?.room;
 
   return (
     <>
-      <Link to="/">Back to rooms</Link>
-      <div className="room-layout">
-        <div className="room-heading">
-          {availability && (
-            <>
-              <h2>{availability.room.name}</h2>
+      <div className="band band-top">
+        <p className="back-link">
+          <Link to="/">Back to rooms</Link>
+        </p>
+        <div className="page-top">
+          {room && (
+            <div>
+              <h2>{room.name}</h2>
               <p>
-                {availability.room.location}, up to {availability.room.capacity}{' '}
-                people
+                {room.location}, up to {room.capacity} people
               </p>
-            </>
+            </div>
           )}
-          <div className="field room-date">
-            <label htmlFor="room-date">Date</label>
-            <input
-              id="room-date"
-              type="date"
-              required
-              value={shownDate}
-              onChange={(event) => onDateChange(event.target.value)}
-            />
-          </div>
-          {availability && !isDayOver(availability.firstBookableTime) && (
-            <a className="book-link" href={`#${BOOKING_FORM_ID}`}>
-              Book this room
-            </a>
-          )}
+          <DayPicker date={shownDate} onDateChange={onDateChange} />
         </div>
-        {availability && <RoomPlan room={availability.room} />}
         <div className="room-schedule">
           <DaySchedule
             availability={availability}
             loadStatus={loadStatus}
+            pickedTimes={pickedTimes}
+            onPickTimes={handlePickTimes}
             onRetry={reload}
           />
         </div>
-        {availability && (
+      </div>
+      {room && (
+        <div className="band room-booking">
           <BookingForm
-            room={availability.room}
+            room={room}
             date={shownDate}
             // While another date loads, the old date's times say nothing about it.
             firstBookableTime={
@@ -82,10 +88,16 @@ export default function RoomPage({ pickedDate, onDateChange }) {
                 ? availability.firstBookableTime
                 : undefined
             }
+            pickedTimes={pickedTimes}
+            onPickedTimesChange={setPickedTimes}
+            initialEmail={organizerEmail}
+            onBooked={onOrganizerEmailChange}
             onTimesChanged={reload}
+            titleInputRef={titleInputRef}
           />
-        )}
-      </div>
+          <RoomFacts room={room} />
+        </div>
+      )}
     </>
   );
 }

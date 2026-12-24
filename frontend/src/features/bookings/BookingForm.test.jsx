@@ -1,8 +1,11 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
+import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { MAPLE } from '../../test/sampleRooms.js';
 import BookingForm from './BookingForm.jsx';
+import { NO_TIMES } from './bookingTimes.js';
 
 const MONDAY = '2026-12-28';
 const CREATED_BOOKING = {
@@ -16,22 +19,37 @@ const CREATED_BOOKING = {
 
 const fetchMock = vi.fn();
 const onTimesChanged = vi.fn();
+const onBooked = vi.fn();
 
 beforeEach(() => {
   fetchMock.mockReset();
   onTimesChanged.mockReset();
+  onBooked.mockReset();
   vi.stubGlobal('fetch', fetchMock);
   vi.spyOn(console, 'error').mockImplementation(() => {});
 });
 
-function renderForm(firstBookableTime = '08:00') {
-  render(
+function FormWithTimes({ firstBookableTime }) {
+  const [pickedTimes, setPickedTimes] = useState(NO_TIMES);
+  return (
     <BookingForm
       room={MAPLE}
       date={MONDAY}
       firstBookableTime={firstBookableTime}
+      pickedTimes={pickedTimes}
+      onPickedTimesChange={setPickedTimes}
+      initialEmail=""
+      onBooked={onBooked}
       onTimesChanged={onTimesChanged}
-    />,
+    />
+  );
+}
+
+function renderForm(firstBookableTime = '08:00') {
+  render(
+    <MemoryRouter>
+      <FormWithTimes firstBookableTime={firstBookableTime} />
+    </MemoryRouter>,
   );
 }
 
@@ -123,6 +141,7 @@ test('sends the booking, says it worked and asks for new times', async () => {
     organizerEmail: 'asha@example.com',
   });
   expect(onTimesChanged).toHaveBeenCalledOnce();
+  expect(onBooked).toHaveBeenCalledWith('asha@example.com');
   expect(screen.getByLabelText('Title')).toHaveValue('');
 });
 

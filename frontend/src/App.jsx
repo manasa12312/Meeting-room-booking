@@ -3,7 +3,7 @@ import { Link, NavLink, Route, Routes } from 'react-router';
 import MyBookingsPage from './features/bookings/MyBookingsPage.jsx';
 import RoomPage from './features/rooms/RoomPage.jsx';
 import RoomsPage from './features/rooms/RoomsPage.jsx';
-import { NO_FILTERS } from './features/rooms/filterRooms.js';
+import { NO_FILTERS } from './features/rooms/matchesFilters.js';
 
 export default function App() {
   // Kept here so they survive moving between the pages.
@@ -14,15 +14,13 @@ export default function App() {
   return (
     <>
       <header className="app-header">
-        <div className="app-header-content">
-          <h1>Meeting Room Booking</h1>
-          <nav aria-label="Main">
-            <NavLink to="/" end>
-              Rooms
-            </NavLink>
-            <NavLink to="/my-bookings">My bookings</NavLink>
-          </nav>
-        </div>
+        <h1>Meeting Room Booking</h1>
+        <nav aria-label="Main">
+          <NavLink to="/" end>
+            Rooms
+          </NavLink>
+          <NavLink to="/my-bookings">My bookings</NavLink>
+        </nav>
       </header>
       <main className="app-main">
         <Routes>
@@ -32,13 +30,20 @@ export default function App() {
               <RoomsPage
                 filters={roomFilters}
                 onFiltersChange={setRoomFilters}
+                pickedDate={pickedDate}
+                onDateChange={setPickedDate}
               />
             }
           />
           <Route
             path="/rooms/:roomId"
             element={
-              <RoomPage pickedDate={pickedDate} onDateChange={setPickedDate} />
+              <RoomPage
+                pickedDate={pickedDate}
+                onDateChange={setPickedDate}
+                organizerEmail={organizerEmail}
+                onOrganizerEmailChange={setOrganizerEmail}
+              />
             }
           />
           <Route
@@ -53,7 +58,7 @@ export default function App() {
           <Route
             path="*"
             element={
-              <p>
+              <p className="band">
                 We couldn’t find that page. <Link to="/">Back to rooms</Link>
               </p>
             }

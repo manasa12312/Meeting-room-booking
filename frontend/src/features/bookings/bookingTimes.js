@@ -15,9 +15,7 @@ const ALL_TIMES = Array.from({ length: stepsPerDay + 1 }, (_, step) =>
 export const START_TIMES = ALL_TIMES.slice(0, -1);
 export const END_TIMES = ALL_TIMES.slice(1);
 
-export function isDayOver(firstBookableTime) {
-  return firstBookableTime > START_TIMES.at(-1);
-}
+export const NO_TIMES = { startTime: '', endTime: '' };
 
 function formatTime(minutesFromMidnight) {
   const hours = Math.floor(minutesFromMidnight / MINUTES_PER_HOUR);

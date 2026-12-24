@@ -1,32 +1,26 @@
 /* The only file that may contain colour codes. Everything else uses these names. */
 :root {
-  --color-background: #f5f7f6;
-  --color-surface: #ffffff;
-  --color-muted: #e4eae9;
-  --color-line: #d6dfde;
-  --color-line-strong: #7d9193;
-  --color-text: #12262b;
-  --color-text-quiet: #4d6266;
-  --color-text-on-brand: #ffffff;
+  --color-background: #ffffff;
+  --color-concrete: #e9e9e5;
+  --color-line: #cfcfc9;
+  --color-line-strong: #7a7a74;
+  --color-ink: #161615;
+  --color-ink-quiet: #55554f;
+  --color-text-on-ink: #ffffff;
 
-  --color-brand: #0b5a63;
-  --color-brand-dark: #07343b;
-  --color-brand-tint: #e2eeed;
-  --color-highlight: #f3b23c;
+  /* Only for the time being picked and the main button, so it always means "book". */
+  --color-pick: #ffe000;
+  --color-pick-hover: #f2d400;
+
   --color-error: #b3261e;
   --color-error-tint: #fbeae8;
-
-  --shadow-raised: 0 0.5rem 1.5rem rgb(7 52 59 / 12%);
-
-  --radius-small: 0.5rem;
-  --radius-large: 0.875rem;
 
   --space-tiny: 0.25rem;
   --space-small: 0.5rem;
   --space-medium: 1rem;
   --space-large: 1.5rem;
-  --space-huge: 2.5rem;
-  --page-width: 70rem;
+  --space-huge: 3rem;
+  --page-width: 77.5rem;
   /* Big enough to tap comfortably with a finger. */
   --touch-size: 2.75rem;
 }

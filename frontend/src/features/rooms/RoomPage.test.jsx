@@ -56,7 +56,12 @@ function RoomPageWithDate() {
         <Route
           path="/rooms/:roomId"
           element={
-            <RoomPage pickedDate={pickedDate} onDateChange={setPickedDate} />
+            <RoomPage
+              pickedDate={pickedDate}
+              onDateChange={setPickedDate}
+              organizerEmail=""
+              onOrganizerEmailChange={() => {}}
+            />
           }
         />
       </Routes>
@@ -202,14 +207,15 @@ test('offers only the times that can still be booked today', async () => {
   expect(startTime).not.toHaveTextContent('19:15');
 });
 
-test('offers no shortcut to the form when the day is over', async () => {
-  fetchMock.mockResolvedValueOnce(
-    Response.json({ ...TUESDAY, firstBookableTime: '20:00' }),
-  );
+test('fills in the times when a free slot is picked', async () => {
+  fetchMock.mockResolvedValueOnce(Response.json(MONDAY));
   render(<RoomPageWithDate />);
 
-  expect(await screen.findByText(/too late to book this day/)).toBeVisible();
-  expect(
-    screen.queryByRole('link', { name: 'Book this room' }),
-  ).not.toBeInTheDocument();
+  await userEvent.click(
+    await screen.findByRole('button', { name: /11:00 to 20:00/ }),
+  );
+
+  expect(screen.getByLabelText('Start time')).toHaveValue('11:00');
+  expect(screen.getByLabelText('End time')).toHaveValue('12:00');
+  expect(screen.getByLabelText('Title')).toHaveFocus();
 });

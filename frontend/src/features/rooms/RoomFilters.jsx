@@ -38,16 +38,18 @@ export default function RoomFilters({ filters, onChange }) {
 
       <fieldset>
         <legend>Equipment needed</legend>
-        {EQUIPMENT.map(({ key, label }) => (
-          <label key={key} className="equipment-choice">
-            <input
-              type="checkbox"
-              checked={filters.requiredEquipment.includes(key)}
-              onChange={() => handleEquipmentToggle(key)}
-            />
-            {label}
-          </label>
-        ))}
+        <div className="equipment-choices">
+          {EQUIPMENT.map(({ key, label }) => (
+            <label key={key} className="equipment-choice">
+              <input
+                type="checkbox"
+                checked={filters.requiredEquipment.includes(key)}
+                onChange={() => handleEquipmentToggle(key)}
+              />
+              {label}
+            </label>
+          ))}
+        </div>
       </fieldset>
     </search>
   );

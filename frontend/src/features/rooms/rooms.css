@@ -2,8 +2,15 @@
 
 .room-filters {
   display: grid;
-  gap: var(--space-medium);
-  margin: var(--space-large) 0;
+  grid-template-columns: 1fr 8.5rem;
+  gap: var(--space-medium) var(--space-large);
+  margin-top: var(--space-large);
+}
+
+.equipment-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-small);
 }
 
 .equipment-choice {
@@ -11,85 +18,294 @@
   align-items: center;
   gap: var(--space-small);
   min-height: var(--touch-size);
-  margin: 0 var(--space-small) var(--space-small) 0;
   padding: 0 0.875rem;
-  background: var(--color-surface);
+  background: var(--color-background);
   border: 1px solid var(--color-line-strong);
-  border-radius: var(--radius-small);
   cursor: pointer;
 }
 
+.equipment-choice:hover {
+  border-color: var(--color-ink);
+}
+
 .equipment-choice:has(:checked) {
-  background: var(--color-brand-tint);
-  border-color: var(--color-brand);
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-text-on-ink);
+}
+
+.equipment-choice:has(:focus-visible) {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
 }
 
 .equipment-choice input {
-  width: 1.125rem;
-  height: 1.125rem;
+  width: 1rem;
+  height: 1rem;
   margin: 0;
-  accent-color: var(--color-brand);
+  accent-color: var(--color-ink);
 }
 
-/* Room list */
+.room-filters fieldset {
+  grid-column: 1 / -1;
+}
 
-.room-results > p {
-  color: var(--color-text-quiet);
+/* The board: every room on the same scale from 08:00 to 20:00 */
+
+.room-board {
+  transition: opacity 150ms ease-out;
+}
+
+.room-board[aria-busy='true'] {
+  opacity: 0.5;
+}
+
+.room-board-top {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: grid;
+  gap: var(--space-small);
+  padding-block: var(--space-small);
+  background: var(--color-background);
+  border-bottom: 2px solid var(--color-ink);
 }
 
 .room-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
-  gap: var(--space-large);
-  margin: var(--space-medium) 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.room-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  overflow: hidden;
-  background: var(--color-surface);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-large);
-  transition: box-shadow 150ms ease-out;
+.room-row {
+  display: grid;
+  grid-template-columns: 1fr 7rem;
+  gap: var(--space-medium);
+  align-items: center;
+  padding-block: 1.25rem;
+  border-bottom: 1px solid var(--color-line);
 }
 
-.room-card:hover {
-  box-shadow: var(--shadow-raised);
+.room-row-plan {
+  order: 1;
 }
 
-.room-card-details {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: var(--space-tiny);
-  padding: var(--space-medium) var(--space-large) var(--space-large);
+.room-row-day {
+  grid-column: 1 / -1;
+  order: 2;
 }
 
-.room-card a {
-  margin-top: auto;
+.room-row h3 {
+  font-size: 1.625rem;
 }
 
-/* Makes the whole card clickable, while screen readers still get one clear link. */
-.room-card a::after {
-  position: absolute;
-  inset: 0;
-  content: '';
+.room-row h3 a {
+  text-decoration-color: var(--color-line-strong);
 }
 
 .equipment-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 var(--space-medium);
-  margin: 0 0 var(--space-medium);
+  gap: 0 0.75rem;
+  margin: 0;
   padding: 0;
-  color: var(--color-text-quiet);
+  color: var(--color-ink-quiet);
   font-size: 0.9375rem;
   list-style: none;
+}
+
+.free-time {
+  margin-top: var(--space-small);
+  font-size: 0.9375rem;
+}
+
+/* Hours and the strip share the same 48 columns of 15 minutes. */
+
+.hour-marks,
+.marked-times {
+  display: grid;
+  grid-template-columns: repeat(48, minmax(0, 1fr));
+}
+
+.hour-marks {
+  color: var(--color-ink-quiet);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.hour-marks span {
+  width: 0;
+  white-space: nowrap;
+}
+
+/* Every second hour, so the last two never touch. */
+.hour-marks span:nth-child(even) {
+  visibility: hidden;
+}
+
+/* The last hour is where the day ends, so it is written before the edge. */
+.hour-marks span:last-child {
+  justify-self: start;
+  direction: rtl;
+}
+
+/*
+ * The mark for the picked hour lies under the slots, so a booking that someone else just
+ * made stays visible on top of it.
+ */
+.day-strip {
+  --strip-height: 3.75rem;
+
+  position: relative;
+  /* A thin line at every one of the 12 hours, like a ruler. */
+  background: repeating-linear-gradient(
+    90deg,
+    var(--color-line) 0 1px,
+    transparent 1px calc(100% / 12)
+  );
+  background-color: var(--color-background);
+}
+
+.time-slots {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(48, minmax(0, 1fr));
+  height: var(--strip-height);
+  margin: 0;
+  padding: 0;
+  box-shadow: inset 0 0 0 1px var(--color-line-strong);
+  list-style: none;
+}
+
+.time-slot {
+  grid-row: 1;
+  grid-column: var(--columns);
+  container-type: inline-size;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.8125rem;
+  line-height: 1.25;
+}
+
+.time-slot-booked {
+  padding: var(--space-tiny) 0.375rem;
+  background: var(--color-ink);
+  border-right: 1px solid var(--color-background);
+  color: var(--color-text-on-ink);
+}
+
+/* Hatching is how drawings mark space that cannot be used. */
+.time-slot-passed {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--color-line-strong) 0 1px,
+    var(--color-concrete) 1px 7px
+  );
+  box-shadow: inset 0 0 0 1px var(--color-line-strong);
+}
+
+.time-slot-free button,
+.time-slot-free button:hover {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+  font-weight: inherit;
+  text-align: left;
+}
+
+.time-slot-free button:focus-visible {
+  outline-offset: -4px;
+}
+
+.marked-times {
+  position: absolute;
+  inset: -4px 0;
+}
+
+.marked-times span {
+  padding: var(--space-small) 0.375rem;
+  background: var(--color-pick);
+  box-shadow: inset 0 0 0 2px var(--color-ink);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+/* A word that does not fit ends in dots, instead of being cut into single letters. */
+.slot-title {
+  display: block;
+  max-height: 3lh;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The strip shows the times by position. Screen readers still get every word. */
+.slot-status,
+.slot-times {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* A very short booking has no space for its title. Pointing at it still shows it. */
+@container (max-width: 2.25rem) {
+  .slot-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+}
+
+/* One room */
+
+.back-link {
+  margin-bottom: var(--space-medium);
+}
+
+.room-schedule {
+  margin-top: var(--space-large);
+}
+
+.schedule-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-large);
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: var(--space-medium);
+}
+
+.room-booking {
+  display: grid;
+  gap: var(--space-huge);
+}
+
+.room-facts .room-plan {
+  max-width: 30rem;
+  margin: var(--space-medium) 0;
+}
+
+.room-facts dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 var(--space-large);
+  margin-bottom: var(--space-medium);
+}
+
+.room-facts dl div {
+  display: flex;
+  justify-content: space-between;
+  padding-block: var(--space-small);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.room-facts dd {
+  font-weight: 600;
 }
 
 /* Floor plan */
@@ -97,141 +313,155 @@
 .room-plan {
   display: block;
   width: 100%;
-  background: var(--color-brand-tint);
+  fill: none;
+  stroke: var(--color-ink);
+}
+
+.room-plan-walls {
+  stroke-width: 3;
+}
+
+.room-plan-door {
+  stroke: var(--color-line-strong);
+  stroke-width: 0.75;
 }
 
 .room-plan-table {
-  fill: var(--color-brand);
+  fill: var(--color-background);
+  stroke-width: 1;
 }
 
 .room-plan-chairs {
-  fill: none;
-  stroke: var(--color-highlight);
-  stroke-width: 11;
-  stroke-linecap: round;
+  stroke: var(--color-line-strong);
+  stroke-width: 7;
 }
 
-.room-plan-display,
+.room-plan-display {
+  stroke-width: 3;
+}
+
 .room-plan-camera {
-  fill: var(--color-brand-dark);
+  fill: var(--color-ink);
+  stroke: none;
 }
 
 .room-plan-whiteboard {
-  fill: var(--color-surface);
-  stroke: var(--color-brand);
+  stroke-width: 1.5;
 }
 
-/* One room */
+/* On a phone, a room's day is a list, so long titles have space to wrap. */
+@media (max-width: 55.99rem) {
+  .hour-marks span:not(:nth-child(4n + 1)) {
+    visibility: hidden;
+  }
 
-.room-layout {
-  display: grid;
-  gap: var(--space-large);
-  align-items: start;
-  margin-top: var(--space-medium);
-}
-
-.room-layout .room-plan {
-  border-radius: var(--radius-large);
-}
-
-.room-date {
-  max-width: 14rem;
-  margin-top: var(--space-medium);
-}
-
-/* On a phone the form is below the whole day, so this jumps to it. */
-.book-link {
-  display: grid;
-  place-items: center;
-  min-height: var(--touch-size);
-  margin-top: var(--space-medium);
-  background: var(--color-brand);
-  border-radius: var(--radius-small);
-  color: var(--color-text-on-brand);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-/* Timeline of the day */
-
-.timeline {
-  --hour-column: 3.5rem;
-
-  display: grid;
-  /* 48 steps of 15 minutes, from 08:00 to 20:00. A row grows if its text needs more room. */
-  grid-template-rows: repeat(48, minmax(1rem, auto));
-  grid-template-columns: var(--hour-column) 1fr;
-  margin: var(--space-medium) 0 var(--space-large);
-}
-
-.timeline-hour {
-  grid-column: 1;
-  height: 0;
-  color: var(--color-text-quiet);
-  font-size: 0.875rem;
-  /* Centers the hour on the line where that hour starts. */
-  line-height: 0;
-}
-
-.time-slots {
-  display: grid;
-  grid-row: 1 / -1;
-  grid-template-rows: subgrid;
-  grid-column: 2;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.time-slot {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-small);
-  align-content: start;
-  margin-bottom: 2px;
-  padding: 0.375rem 0.75rem;
-  border-radius: var(--radius-small);
-  font-size: 0.9375rem;
-  line-height: 1.25;
-}
-
-.slot-title {
-  overflow-wrap: anywhere;
-}
-
-.time-slot-free {
-  background: var(--color-surface);
-  border: 1px solid var(--color-line);
-}
-
-.time-slot-booked {
-  background: var(--color-brand);
-  color: var(--color-text-on-brand);
-}
-
-.time-slot-passed {
-  background: var(--color-muted);
-  color: var(--color-text-quiet);
-}
-
-@media (min-width: 48rem) {
-  .book-link {
+  .room-schedule .hour-marks,
+  .room-schedule .marked-times {
     display: none;
   }
 
+  .room-schedule .day-strip {
+    background: var(--color-background);
+  }
+
+  .room-schedule .time-slots {
+    display: block;
+    height: auto;
+  }
+
+  .room-schedule .time-slot {
+    container-type: normal;
+    font-size: 1rem;
+  }
+
+  .room-schedule .time-slot-free button,
+  .room-schedule .time-slot:not(.time-slot-free) {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: 0 var(--space-medium);
+    align-content: center;
+    min-height: 3.25rem;
+    padding: var(--space-small) 0.875rem;
+    border-bottom: 1px solid var(--color-line-strong);
+  }
+
+  .room-schedule .time-slot-passed {
+    background: var(--color-concrete);
+    color: var(--color-ink-quiet);
+  }
+
+  .room-schedule .slot-status,
+  .room-schedule .slot-times {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+
+  .room-schedule .slot-times {
+    grid-row: 1;
+    grid-column: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .room-schedule .slot-title {
+    grid-column: 2;
+    max-height: none;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (min-width: 56rem) {
   .room-filters {
-    grid-template-columns: minmax(14rem, 1fr) 10rem auto;
+    grid-template-columns: minmax(14rem, 1fr) 9rem auto;
     align-items: start;
   }
 
-  .room-layout {
-    grid-template-columns: 1fr 21rem;
-    gap: var(--space-large) var(--space-huge);
+  .room-filters fieldset {
+    grid-column: auto;
   }
 
-  .room-schedule {
-    grid-column: 1;
-    /* As tall as the timeline, so the page does not jump while times reload. */
-    min-height: 52rem;
+  .room-board-top,
+  .room-row {
+    grid-template-columns: 9rem 13rem 1fr;
+    gap: var(--space-large);
+  }
+
+  .room-board-top {
+    align-items: end;
+  }
+
+  .room-board-top p {
+    grid-column: span 2;
+  }
+
+  .room-row-plan,
+  .room-row-day {
+    grid-column: auto;
+    order: 0;
+  }
+
+  .room-schedule .day-strip {
+    --strip-height: 7rem;
+  }
+
+  .room-schedule .time-slot,
+  .room-schedule .marked-times span {
+    font-size: 0.9375rem;
+  }
+
+  .room-schedule .time-slot-booked {
+    padding: var(--space-small);
+  }
+
+  .room-booking {
+    grid-template-columns: 1fr 26rem;
+    gap: 6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .room-board {
+    transition: none;
   }
 }
