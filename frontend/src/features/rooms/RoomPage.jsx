@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router';
 import { HTTP_NOT_FOUND } from '../../shared/apiClient.js';
 import { useLoader } from '../../shared/useLoader.js';
 import DaySchedule from './DaySchedule.jsx';
+import RoomPlan from './RoomPlan.jsx';
 import { fetchRoomAvailability } from './roomsApi.js';
 import './rooms.css';
 
@@ -31,30 +32,35 @@ export default function RoomPage({ pickedDate, onDateChange }) {
   return (
     <>
       <Link to="/">Back to rooms</Link>
-      {availability && (
-        <>
-          <h2>{availability.room.name}</h2>
-          <p>
-            {availability.room.location}, up to {availability.room.capacity}{' '}
-            people
-          </p>
-        </>
-      )}
-      <div className="field room-date">
-        <label htmlFor="room-date">Date</label>
-        <input
-          id="room-date"
-          type="date"
-          required
-          value={pickedDate || availability?.date || ''}
-          onChange={(event) => onDateChange(event.target.value)}
+      <div className="room-layout">
+        <div className="room-heading">
+          {availability && (
+            <>
+              <h2>{availability.room.name}</h2>
+              <p>
+                {availability.room.location}, up to {availability.room.capacity}{' '}
+                people
+              </p>
+            </>
+          )}
+          <div className="field room-date">
+            <label htmlFor="room-date">Date</label>
+            <input
+              id="room-date"
+              type="date"
+              required
+              value={pickedDate || availability?.date || ''}
+              onChange={(event) => onDateChange(event.target.value)}
+            />
+          </div>
+        </div>
+        {availability && <RoomPlan room={availability.room} />}
+        <DaySchedule
+          availability={availability}
+          loadStatus={loadStatus}
+          onRetry={reload}
         />
       </div>
-      <DaySchedule
-        availability={availability}
-        loadStatus={loadStatus}
-        onRetry={reload}
-      />
     </>
   );
 }

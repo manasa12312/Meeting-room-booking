@@ -69,6 +69,7 @@ A booking has one date, so it cannot run past midnight.
 | 23 | Maple for 8, Cedar for 4 | Filters by capacity 6 | Only Maple shows, because 6 means "at least 6" |
 | 24 | Maple has a display and whiteboard, Cedar only a display | Picks display and whiteboard | Only Maple shows, because a room must have everything picked |
 | 25 | Asha has Maple 10:00 to 11:00, "Sprint planning" | Ben looks at Maple for that day | He sees the time and title, but not Asha's email |
+| 26 | Maple has no bookings today, and it is 10:07 | Asha looks at Maple for today | 08:00 to 10:15 shows as "Already passed", and free time starts at 10:15 |
 
 ## Questions
 

@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
@@ -26,16 +27,19 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ErrorResponse> handleWrongFormat(
             MethodArgumentTypeMismatchException exception) {
+        // An id that is not a number, like /rooms/abc, points to nothing.
+        if (exception.getParameter().hasParameterAnnotation(PathVariable.class)) {
+            return createNotFoundResponse();
+        }
         return createErrorResponse(
                 HttpStatus.BAD_REQUEST,
                 "INVALID_REQUEST",
-                "The room or date is not in the right format.");
+                "Something in the request is not in the right format.");
     }
 
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<ErrorResponse> handleUnknownUrl(NoResourceFoundException exception) {
-        return createErrorResponse(
-                HttpStatus.NOT_FOUND, "NOT_FOUND", "We could not find what you asked for.");
+        return createNotFoundResponse();
     }
 
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
@@ -55,6 +59,11 @@ public class GlobalExceptionHandler {
                 HttpStatus.INTERNAL_SERVER_ERROR,
                 "INTERNAL_ERROR",
                 "Something went wrong. Please try again.");
+    }
+
+    private ResponseEntity<ErrorResponse> createNotFoundResponse() {
+        return createErrorResponse(
+                HttpStatus.NOT_FOUND, "NOT_FOUND", "We could not find what you asked for.");
     }
 
     private ResponseEntity<ErrorResponse> createErrorResponse(

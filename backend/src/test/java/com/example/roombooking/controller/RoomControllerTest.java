@@ -156,6 +156,14 @@ class RoomControllerTest {
     }
 
     @Test
+    void shouldReturnNotFoundWhenRoomIdIsNotANumber() throws Exception {
+        mockMvc.perform(get(AVAILABILITY_URL, "abc"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.length()").value(3))
+                .andExpect(jsonPath("$.code").value("NOT_FOUND"));
+    }
+
+    @Test
     void shouldReturnBadRequestWhenDateIsNotADate() throws Exception {
         mockMvc.perform(get(AVAILABILITY_URL, 1).param("date", "soon"))
                 .andExpect(status().isBadRequest())
