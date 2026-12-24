@@ -72,7 +72,7 @@ Spring Security, pagination, caching, mapper libraries and strict TypeScript set
 - `.env`: never read it, print it or commit it.
 - Flyway files already merged to `main`: add a new one instead.
 - The rules in `docs/domain-guide.md`, unless asked to change them.
-- The entries in `docs/ai-log.md`: the repo owner writes those.
+- The entries in `docs/ai-log.md`, unless the repo owner asks. Never invent a prompt or a result.
 - `main`: never push to it or merge a pull request.
 
 Never put passwords or real people's details in code, tests, sample rows or prompts.
