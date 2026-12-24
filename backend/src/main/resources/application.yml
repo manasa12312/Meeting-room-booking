@@ -17,3 +17,6 @@ spring:
       hibernate:
         jdbc:
           time_zone: UTC
+
+booking:
+  office-time-zone: ${OFFICE_TIME_ZONE:Asia/Kolkata}
