@@ -11,7 +11,7 @@ The rules are in [docs/domain-guide.md](docs/domain-guide.md). So far the repo h
 ## What to install
 
 - Java 21 (JDK)
-- Node.js 22.22.2 or newer in version 22, or Node.js 24.15 or newer
+- Node.js 22.22.2 or newer in version 22, or 24.15 or newer in version 24
 - Docker Desktop, or Docker with Docker Compose. It runs the database, and the backend tests use it too
 
 You don't need to install Maven or PostgreSQL.
