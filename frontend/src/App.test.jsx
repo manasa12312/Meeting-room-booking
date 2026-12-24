@@ -8,7 +8,12 @@ import { CEDAR, MAPLE } from './test/sampleRooms.js';
 beforeEach(() => {
   vi.stubGlobal('fetch', async (url) =>
     url.includes('/availability')
-      ? Response.json({ room: MAPLE, date: '2026-12-28', slots: [] })
+      ? Response.json({
+          room: MAPLE,
+          date: '2026-12-28',
+          firstBookableTime: '08:00',
+          slots: [],
+        })
       : Response.json([CEDAR, MAPLE]),
   );
 });

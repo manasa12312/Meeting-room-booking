@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router';
 import { HTTP_NOT_FOUND } from '../../shared/apiClient.js';
 import { useLoader } from '../../shared/useLoader.js';
 import BookingForm from '../bookings/BookingForm.jsx';
+import { BOOKING_FORM_ID } from '../bookings/bookingFormId.js';
 import DaySchedule from './DaySchedule.jsx';
 import RoomPlan from './RoomPlan.jsx';
 import { fetchRoomAvailability } from './roomsApi.js';
@@ -56,6 +57,11 @@ export default function RoomPage({ pickedDate, onDateChange }) {
               onChange={(event) => onDateChange(event.target.value)}
             />
           </div>
+          {availability && (
+            <a className="book-link" href={`#${BOOKING_FORM_ID}`}>
+              Book this room
+            </a>
+          )}
         </div>
         {availability && <RoomPlan room={availability.room} />}
         <div className="room-schedule">
@@ -69,6 +75,12 @@ export default function RoomPage({ pickedDate, onDateChange }) {
           <BookingForm
             room={availability.room}
             date={shownDate}
+            // While another date loads, the old date's times say nothing about it.
+            firstBookableTime={
+              availability.date === shownDate
+                ? availability.firstBookableTime
+                : undefined
+            }
             onTimesChanged={reload}
           />
         )}

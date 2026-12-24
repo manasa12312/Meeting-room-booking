@@ -9,6 +9,7 @@ import RoomPage from './RoomPage.jsx';
 const MONDAY = {
   room: MAPLE,
   date: '2026-12-28',
+  firstBookableTime: '09:00',
   slots: [
     { startTime: '08:00', endTime: '09:00', status: 'PASSED', title: null },
     { startTime: '09:00', endTime: '10:00', status: 'FREE', title: null },
@@ -25,6 +26,7 @@ const MONDAY = {
 const TUESDAY = {
   room: MAPLE,
   date: '2026-12-29',
+  firstBookableTime: '08:00',
   slots: [
     { startTime: '08:00', endTime: '20:00', status: 'FREE', title: null },
   ],
@@ -187,4 +189,15 @@ test('shows the new times after someone else took the slot first', async () => {
     'This room is already booked.',
   );
   expect(screen.getByLabelText('Title')).toHaveValue('Design review');
+});
+
+test('offers only the times that can still be booked today', async () => {
+  fetchMock.mockResolvedValueOnce(
+    Response.json({ ...TUESDAY, firstBookableTime: '19:30' }),
+  );
+  render(<RoomPageWithDate />);
+
+  const startTime = await screen.findByLabelText('Start time');
+  expect(startTime).toHaveTextContent('19:30');
+  expect(startTime).not.toHaveTextContent('19:15');
 });

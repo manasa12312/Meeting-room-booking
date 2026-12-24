@@ -102,7 +102,9 @@ class RoomControllerTest {
                         SlotStatus.BOOKED,
                         "Sprint planning");
         when(availabilityService.getAvailability(1L, MONDAY))
-                .thenReturn(new RoomAvailabilityResponse(MAPLE, MONDAY, List.of(bookedSlot)));
+                .thenReturn(
+                        new RoomAvailabilityResponse(
+                                MAPLE, MONDAY, LocalTime.of(8, 0), List.of(bookedSlot)));
         String expectedJson =
                 """
                 {
@@ -116,6 +118,7 @@ class RoomControllerTest {
                     "hasVideoCall": false
                   },
                   "date": "2026-12-28",
+                  "firstBookableTime": "08:00",
                   "slots": [{
                     "startTime": "10:00",
                     "endTime": "11:00",
@@ -135,7 +138,8 @@ class RoomControllerTest {
     void shouldReturnTodayWhenDateIsLeftOut() throws Exception {
         // Arrange
         when(availabilityService.getAvailabilityForToday(1L))
-                .thenReturn(new RoomAvailabilityResponse(MAPLE, MONDAY, List.of()));
+                .thenReturn(
+                        new RoomAvailabilityResponse(MAPLE, MONDAY, LocalTime.of(8, 0), List.of()));
 
         // Act and assert
         mockMvc.perform(get(AVAILABILITY_URL, 1))

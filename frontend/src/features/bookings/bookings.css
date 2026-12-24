@@ -5,6 +5,7 @@
   background: var(--color-surface);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-large);
+  scroll-margin-top: var(--space-medium);
 }
 
 .booking-date {

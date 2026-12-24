@@ -122,6 +122,16 @@ class AvailabilityServiceTest {
     }
 
     @Test
+    void shouldTellFirstBookableTimeWhenDayHasStarted() {
+        givenMondayBookings(booking("10:00", "11:00", "Sprint planning"));
+
+        RoomAvailabilityResponse availability =
+                createService(MONDAY, "10:07").getAvailability(MAPLE_ID, MONDAY);
+
+        assertThat(availability.firstBookableTime()).isEqualTo(LocalTime.of(10, 15));
+    }
+
+    @Test
     void shouldUseOfficeDateWhenTodayIsAskedFor() {
         givenMondayBookings();
 

@@ -3,6 +3,7 @@ import FormField from '../../shared/FormField.jsx';
 import { getErrorProps } from '../../shared/fieldErrorProps.js';
 import { formatDate } from '../../shared/formatDate.js';
 import TimeSelect from './TimeSelect.jsx';
+import { BOOKING_FORM_ID } from './bookingFormId.js';
 import { END_TIMES, START_TIMES } from './bookingTimes.js';
 import { BOOKING_ERROR, createBooking } from './bookingsApi.js';
 import { validateBooking } from './validateBooking.js';
@@ -22,7 +23,12 @@ const EMPTY_FIELDS = {
 const SAVE_FAILED_MESSAGE =
   'We couldn’t save your booking. Please check the times and try again.';
 
-export default function BookingForm({ room, date, onTimesChanged }) {
+export default function BookingForm({
+  room,
+  date,
+  firstBookableTime = START_TIMES[0],
+  onTimesChanged,
+}) {
   const [fields, setFields] = useState(EMPTY_FIELDS);
   const [fieldErrors, setFieldErrors] = useState({});
   const [formError, setFormError] = useState(null);
@@ -73,6 +79,7 @@ export default function BookingForm({ room, date, onTimesChanged }) {
     console.error(error);
     if (error.code === BOOKING_ERROR.IN_PAST) {
       setFieldErrors({ startTime: error.userMessage });
+      onTimesChanged();
       return;
     }
     setFormError({ date, text: error.userMessage ?? SAVE_FAILED_MESSAGE });
@@ -81,8 +88,23 @@ export default function BookingForm({ room, date, onTimesChanged }) {
     }
   }
 
+  // A time the user already picked stays in the list, so the form never changes it silently.
+  const startTimes = START_TIMES.filter(
+    (time) => time >= firstBookableTime || time === fields.startTime,
+  );
+
+  if (startTimes.length === 0) {
+    return (
+      <section id={BOOKING_FORM_ID} className="booking-form">
+        <h3>Book {room.name}</h3>
+        <p>It’s too late to book this day. Please pick a later date.</p>
+      </section>
+    );
+  }
+
   return (
     <form
+      id={BOOKING_FORM_ID}
       className="booking-form"
       aria-labelledby="booking-heading"
       noValidate
@@ -95,7 +117,7 @@ export default function BookingForm({ room, date, onTimesChanged }) {
         <TimeSelect
           name="startTime"
           label="Start time"
-          times={START_TIMES}
+          times={startTimes}
           selectedTime={fields.startTime}
           error={fieldErrors.startTime}
           onChange={handleFieldChange}

@@ -143,6 +143,19 @@
   margin-top: var(--space-medium);
 }
 
+/* On a phone the form is below the whole day, so this jumps to it. */
+.book-link {
+  display: grid;
+  place-items: center;
+  min-height: var(--touch-size);
+  margin-top: var(--space-medium);
+  background: var(--color-brand);
+  border-radius: var(--radius-small);
+  color: var(--color-text-on-brand);
+  font-weight: 600;
+  text-decoration: none;
+}
+
 /* Timeline of the day */
 
 .timeline {
@@ -206,6 +219,10 @@
 }
 
 @media (min-width: 48rem) {
+  .book-link {
+    display: none;
+  }
+
   .room-filters {
     grid-template-columns: minmax(14rem, 1fr) 10rem auto;
     align-items: start;
