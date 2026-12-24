@@ -1,11 +1,9 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useState } from 'react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { MAPLE } from '../../test/sampleRooms.js';
 import BookingForm from './BookingForm.jsx';
-import { NO_TIMES } from './bookingTimes.js';
 
 const MONDAY = '2026-12-28';
 const CREATED_BOOKING = {
@@ -29,26 +27,18 @@ beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
 });
 
-function FormWithTimes({ firstBookableTime }) {
-  const [pickedTimes, setPickedTimes] = useState(NO_TIMES);
-  return (
-    <BookingForm
-      room={MAPLE}
-      date={MONDAY}
-      firstBookableTime={firstBookableTime}
-      pickedTimes={pickedTimes}
-      onPickedTimesChange={setPickedTimes}
-      initialEmail=""
-      onBooked={onBooked}
-      onTimesChanged={onTimesChanged}
-    />
-  );
-}
-
-function renderForm(firstBookableTime = '08:00') {
+function renderForm({ firstBookableTime, slots } = {}) {
   render(
     <MemoryRouter>
-      <FormWithTimes firstBookableTime={firstBookableTime} />
+      <BookingForm
+        room={MAPLE}
+        date={MONDAY}
+        slots={slots}
+        firstBookableTime={firstBookableTime}
+        initialEmail=""
+        onBooked={onBooked}
+        onTimesChanged={onTimesChanged}
+      />
     </MemoryRouter>,
   );
 }
@@ -96,15 +86,21 @@ test('shows an error next to every empty field and sends nothing', async () => {
   expect(fetchMock).not.toHaveBeenCalled();
 });
 
-test('shows an error when the end time is not after the start time', async () => {
+test('fills in an end time one hour after the start time', async () => {
   renderForm();
-  await fillInForm({ start: '11:00', end: '11:00' });
-  await submitForm();
+  await userEvent.selectOptions(screen.getByLabelText('Start time'), '10:00');
 
-  expect(screen.getByLabelText('End time')).toHaveAccessibleDescription(
-    'The end time must be after the start time.',
-  );
-  expect(fetchMock).not.toHaveBeenCalled();
+  expect(screen.getByLabelText('End time')).toHaveValue('11:00');
+  expect(screen.getByLabelText('End time')).toHaveDisplayValue('11:00 (1 h)');
+});
+
+test('keeps the picked end time when it still fits the new start time', async () => {
+  renderForm();
+  await userEvent.selectOptions(screen.getByLabelText('Start time'), '10:00');
+  await userEvent.selectOptions(screen.getByLabelText('End time'), '12:00');
+  await userEvent.selectOptions(screen.getByLabelText('Start time'), '10:30');
+
+  expect(screen.getByLabelText('End time')).toHaveValue('12:00');
 });
 
 test('shows an error when the email is not complete', async () => {
@@ -219,7 +215,7 @@ test('makes one booking when the button is clicked twice', async () => {
 });
 
 test('offers only start times that have not passed', () => {
-  renderForm('19:30');
+  renderForm({ firstBookableTime: '19:30' });
 
   const offeredTimes = within(screen.getByLabelText('Start time'))
     .getAllByRole('option')
@@ -228,12 +224,21 @@ test('offers only start times that have not passed', () => {
 });
 
 test('asks for a later date when the day is over', () => {
-  renderForm('20:00');
+  renderForm({ firstBookableTime: '20:00' });
 
   expect(
     screen.getByText(
       'It’s too late to book this day. Please pick a later date.',
     ),
   ).toBeVisible();
+  expect(screen.queryByRole('button')).not.toBeInTheDocument();
+});
+
+test('asks for another date when nothing is free', () => {
+  renderForm({
+    slots: [{ startTime: '08:00', endTime: '20:00', status: 'BOOKED' }],
+  });
+
+  expect(screen.getByText(/no free times on this day/)).toBeVisible();
   expect(screen.queryByRole('button')).not.toBeInTheDocument();
 });

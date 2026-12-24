@@ -1,16 +1,9 @@
 import LoadError from '../../shared/LoadError.jsx';
 import { formatDate } from '../../shared/formatDate.js';
 import { LOAD_STATUS } from '../../shared/useLoader.js';
-import DayStrip from './DayStrip.jsx';
-import HourMarks from './HourMarks.jsx';
+import { SLOT_LABELS } from './slotStatus.js';
 
-export default function DaySchedule({
-  availability,
-  loadStatus,
-  pickedTimes,
-  onPickTimes,
-  onRetry,
-}) {
+export default function DaySchedule({ availability, loadStatus, onRetry }) {
   if (loadStatus === LOAD_STATUS.LOADING) {
     return <p role="status">Loading times...</p>;
   }
@@ -21,21 +14,26 @@ export default function DaySchedule({
     );
   }
 
-  const { date, slots } = availability;
-
   return (
     <section aria-labelledby="schedule-heading">
-      <div className="schedule-top">
-        <h3 id="schedule-heading">{formatDate(date)}</h3>
-        <p className="quiet">Pick a free time to book it. Black is booked.</p>
-      </div>
-      <HourMarks slots={slots} />
-      <DayStrip
-        label="Times"
-        slots={slots}
-        pickedTimes={pickedTimes}
-        onPickTimes={onPickTimes}
-      />
+      <h3 id="schedule-heading">{formatDate(availability.date)}</h3>
+      {/* Slots have no id, but no two slots in a day start at the same time. */}
+      <ul className="time-slots">
+        {availability.slots.map((slot) => (
+          <li
+            key={slot.startTime}
+            className={`time-slot time-slot-${slot.status.toLowerCase()}`}
+          >
+            <span className="slot-times">
+              {slot.startTime} to {slot.endTime}
+            </span>
+            <span>
+              {SLOT_LABELS[slot.status]}
+              {slot.title && `: ${slot.title}`}
+            </span>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

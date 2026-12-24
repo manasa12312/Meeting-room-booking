@@ -1,12 +1,11 @@
-import { useCallback, useRef, useState } from 'react';
-import { Link, useLocation, useParams } from 'react-router';
+import { useCallback } from 'react';
+import { Link, useParams } from 'react-router';
 import { HTTP_NOT_FOUND } from '../../shared/apiClient.js';
-import DayPicker from '../../shared/DayPicker.jsx';
+import DateField from '../../shared/DateField.jsx';
 import { useLoader } from '../../shared/useLoader.js';
 import BookingForm from '../bookings/BookingForm.jsx';
-import { NO_TIMES } from '../bookings/bookingTimes.js';
 import DaySchedule from './DaySchedule.jsx';
-import RoomFacts from './RoomFacts.jsx';
+import { describeEquipment } from './equipment.js';
 import { fetchRoomAvailability } from './roomsApi.js';
 import './rooms.css';
 
@@ -17,10 +16,6 @@ export default function RoomPage({
   onOrganizerEmailChange,
 }) {
   const { roomId } = useParams();
-  // The room list passes on the time that was picked there.
-  const { state: timesFromList } = useLocation();
-  const [pickedTimes, setPickedTimes] = useState(timesFromList ?? NO_TIMES);
-  const titleInputRef = useRef(null);
   const loadAvailability = useCallback(
     (signal) => fetchRoomAvailability(roomId, pickedDate, signal),
     [roomId, pickedDate],
@@ -41,63 +36,46 @@ export default function RoomPage({
     );
   }
 
-  function handlePickTimes(newTimes) {
-    setPickedTimes(newTimes);
-    // The title is what is left to fill in. This also brings the form into view on a phone.
-    titleInputRef.current?.focus();
-  }
-
   const shownDate = pickedDate || availability?.date || '';
   const room = availability?.room;
+  // While another date loads, the old date's times say nothing about it.
+  const shownDay = availability?.date === shownDate ? availability : undefined;
 
   return (
-    <>
-      <div className="band band-top">
-        <p className="back-link">
-          <Link to="/">Back to rooms</Link>
-        </p>
-        <div className="page-top">
-          {room && (
-            <div>
-              <h2>{room.name}</h2>
-              <p>
-                {room.location}, up to {room.capacity} people
-              </p>
-            </div>
-          )}
-          <DayPicker date={shownDate} onDateChange={onDateChange} />
-        </div>
-        <div className="room-schedule">
-          <DaySchedule
-            availability={availability}
-            loadStatus={loadStatus}
-            pickedTimes={pickedTimes}
-            onPickTimes={handlePickTimes}
-            onRetry={reload}
-          />
-        </div>
-      </div>
+    <div className="band">
+      <p className="back-link">
+        <Link to="/">Back to rooms</Link>
+      </p>
       {room && (
-        <div className="band room-booking">
-          <BookingForm
-            room={room}
-            date={shownDate}
-            // While another date loads, the old date's times say nothing about it.
-            firstBookableTime={
-              availability.date === shownDate
-                ? availability.firstBookableTime
-                : undefined
-            }
-            pickedTimes={pickedTimes}
-            onPickedTimesChange={setPickedTimes}
-            initialEmail={organizerEmail}
-            onBooked={onOrganizerEmailChange}
-            onTimesChanged={reload}
-            titleInputRef={titleInputRef}
-          />
-          <RoomFacts room={room} />
-        </div>
+        <>
+          <h2>Book {room.name}</h2>
+          <p>
+            {room.location}, up to {room.capacity} people
+          </p>
+          <p className="quiet">{describeEquipment(room)}</p>
+        </>
       )}
-    </>
+      <div className="room-layout">
+        <div className="room-booking">
+          <DateField date={shownDate} onDateChange={onDateChange} />
+          {room && (
+            <BookingForm
+              room={room}
+              date={shownDate}
+              slots={shownDay?.slots}
+              firstBookableTime={shownDay?.firstBookableTime}
+              initialEmail={organizerEmail}
+              onBooked={onOrganizerEmailChange}
+              onTimesChanged={reload}
+            />
+          )}
+        </div>
+        <DaySchedule
+          availability={availability}
+          loadStatus={loadStatus}
+          onRetry={reload}
+        />
+      </div>
+    </div>
   );
 }

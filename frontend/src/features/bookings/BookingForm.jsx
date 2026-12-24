@@ -3,8 +3,9 @@ import { Link } from 'react-router';
 import FormField from '../../shared/FormField.jsx';
 import { getErrorProps } from '../../shared/fieldErrorProps.js';
 import { formatDate } from '../../shared/formatDate.js';
-import TimeSelect from './TimeSelect.jsx';
-import { END_TIMES, NO_TIMES, START_TIMES } from './bookingTimes.js';
+import { SLOT_STATUS } from '../rooms/slotStatus.js';
+import BookingTimes from './BookingTimes.jsx';
+import { CLOSING_TIME, OPENING_TIME } from './bookingTimes.js';
 import { BOOKING_ERROR, createBooking } from './bookingsApi.js';
 import { validateBooking } from './validateBooking.js';
 import './bookings.css';
@@ -16,19 +17,28 @@ const MAX_EMAIL_LENGTH = 254;
 const SAVE_FAILED_MESSAGE =
   'We couldn’t save your booking. Please check the times and try again.';
 
+const EMPTY_BOOKING = { startTime: '', endTime: '', title: '' };
+
+/** Used while the times load. The backend still refuses a time that is not free. */
+const FREE_DAY = [
+  {
+    startTime: OPENING_TIME,
+    endTime: CLOSING_TIME,
+    status: SLOT_STATUS.FREE,
+  },
+];
+
 export default function BookingForm({
   room,
   date,
-  firstBookableTime = START_TIMES[0],
-  pickedTimes,
-  onPickedTimesChange,
+  slots = FREE_DAY,
+  firstBookableTime = OPENING_TIME,
   initialEmail,
   onBooked,
   onTimesChanged,
-  titleInputRef,
 }) {
   const [fields, setFields] = useState({
-    title: '',
+    ...EMPTY_BOOKING,
     organizerEmail: initialEmail,
   });
   const [fieldErrors, setFieldErrors] = useState({});
@@ -42,10 +52,13 @@ export default function BookingForm({
     setFieldErrors({ ...fieldErrors, [name]: undefined });
   }
 
-  function handleTimeChange(event) {
-    const { name } = event.target;
-    onPickedTimesChange({ ...pickedTimes, [name]: event.target.value });
-    setFieldErrors({ ...fieldErrors, [name]: undefined });
+  function handleTimesChange(newTimes) {
+    setFields({ ...fields, ...newTimes });
+    setFieldErrors({
+      ...fieldErrors,
+      startTime: undefined,
+      endTime: undefined,
+    });
   }
 
   async function handleSubmit(event) {
@@ -54,7 +67,7 @@ export default function BookingForm({
     setFormError(null);
     setCreatedBooking(null);
 
-    const foundErrors = validateBooking({ ...pickedTimes, ...fields });
+    const foundErrors = validateBooking(fields);
     setFieldErrors(foundErrors);
     const [firstWrongField] = Object.keys(foundErrors);
     if (firstWrongField) {
@@ -66,16 +79,14 @@ export default function BookingForm({
     setIsSaving(true);
     try {
       const booking = await createBooking({
-        ...pickedTimes,
-        title: fields.title,
+        ...fields,
         organizerEmail,
         roomId: room.id,
         date,
       });
       setCreatedBooking(booking);
       // The email stays, because the next booking is likely from the same person.
-      setFields({ ...fields, title: '' });
-      onPickedTimesChange(NO_TIMES);
+      setFields({ ...fields, ...EMPTY_BOOKING });
       onBooked(organizerEmail);
       onTimesChanged();
     } catch (error) {
@@ -99,52 +110,38 @@ export default function BookingForm({
     }
   }
 
-  // A time the user already picked stays in the list, so the form never changes it silently.
-  const startTimes = START_TIMES.filter(
-    (time) => time >= firstBookableTime || time === pickedTimes.startTime,
-  );
+  const freeSlots = slots.filter(({ status }) => status === SLOT_STATUS.FREE);
+  // The form also stays while it still shows what was picked or just booked.
+  const isInUse = fields.startTime !== '' || createdBooking?.date === date;
 
-  if (startTimes.length === 0) {
+  if (!isInUse && firstBookableTime >= CLOSING_TIME) {
+    return <p>It’s too late to book this day. Please pick a later date.</p>;
+  }
+
+  if (!isInUse && freeSlots.length === 0) {
     return (
-      <section className="booking-form">
-        <h3>Book {room.name}</h3>
-        <p>It’s too late to book this day. Please pick a later date.</p>
-      </section>
+      <p>This room has no free times on this day. Please pick another date.</p>
     );
   }
 
   return (
     <form
       className="booking-form"
-      aria-labelledby="booking-heading"
+      aria-label={`Book ${room.name}`}
       noValidate
       onSubmit={handleSubmit}
     >
-      <h3 id="booking-heading">Book {room.name}</h3>
-      <p className="booking-date">{formatDate(date)}</p>
-
-      <div className="booking-times">
-        <TimeSelect
-          name="startTime"
-          label="Start time"
-          times={startTimes}
-          selectedTime={pickedTimes.startTime}
-          error={fieldErrors.startTime}
-          onChange={handleTimeChange}
-        />
-        <TimeSelect
-          name="endTime"
-          label="End time"
-          times={END_TIMES}
-          selectedTime={pickedTimes.endTime}
-          error={fieldErrors.endTime}
-          onChange={handleTimeChange}
-        />
-      </div>
+      <BookingTimes
+        freeSlots={freeSlots}
+        firstBookableTime={firstBookableTime}
+        startTime={fields.startTime}
+        endTime={fields.endTime}
+        fieldErrors={fieldErrors}
+        onChange={handleTimesChange}
+      />
 
       <FormField id="title" label="Title" error={fieldErrors.title}>
         <input
-          ref={titleInputRef}
           id="title"
           name="title"
           maxLength={MAX_TITLE_LENGTH}

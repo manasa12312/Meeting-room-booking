@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { splitDate } from '../../shared/formatDate.js';
-import { EQUIPMENT } from '../rooms/equipment.js';
+import { describeEquipment } from '../rooms/equipment.js';
 import CancelBooking from './CancelBooking.jsx';
 
 export default function BookingCard({
@@ -10,9 +10,6 @@ export default function BookingCard({
 }) {
   const { room } = booking;
   const { day, weekday, month } = splitDate(booking.date);
-  const equipmentLabels = EQUIPMENT.filter(({ key }) => room[key]).map(
-    ({ label }) => label,
-  );
 
   return (
     <article
@@ -43,7 +40,7 @@ export default function BookingCard({
             <dt>Capacity</dt>
             <dd>Up to {room.capacity} people</dd>
             <dt>Equipment</dt>
-            <dd>{equipmentLabels.join(', ') || 'No equipment'}</dd>
+            <dd>{describeEquipment(room)}</dd>
           </dl>
           <Link to={`/rooms/${room.id}`}>See times for {room.name}</Link>
         </details>

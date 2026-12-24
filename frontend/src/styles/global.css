@@ -51,20 +51,28 @@ a:hover {
   text-decoration-thickness: 2px;
 }
 
-button {
+button,
+.button-link {
   min-height: var(--touch-size);
   padding: 0 1.25rem;
-  background: var(--color-pick);
+  background: var(--color-action);
   border: 0;
-  border-radius: 0;
+  border-radius: var(--radius);
   color: var(--color-ink);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
 }
 
-button:hover {
-  background: var(--color-pick-hover);
+button:hover,
+.button-link:hover {
+  background: var(--color-action-hover);
+}
+
+.button-link {
+  display: grid;
+  place-items: center;
+  text-decoration: none;
 }
 
 .button-quiet {
@@ -106,7 +114,7 @@ fieldset legend {
   padding: 0 0.75rem;
   background: var(--color-background);
   border: 1px solid var(--color-line-strong);
-  border-radius: 0;
+  border-radius: var(--radius);
   color: inherit;
   font: inherit;
 }
@@ -208,24 +216,4 @@ fieldset {
 .app-header nav a[aria-current='page'] {
   color: var(--color-ink);
   box-shadow: inset 0 -3px var(--color-ink);
-}
-
-.day-picker {
-  display: flex;
-  gap: var(--space-small);
-  align-items: end;
-}
-
-.day-picker .field {
-  flex: 1 1 8.5rem;
-  max-width: 10.5rem;
-}
-
-.day-picker button {
-  padding: 0 0.75rem;
-}
-
-.day-picker .button-arrow {
-  width: var(--touch-size);
-  padding: 0;
 }

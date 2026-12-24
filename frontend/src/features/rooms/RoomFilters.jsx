@@ -1,6 +1,7 @@
+import DateField from '../../shared/DateField.jsx';
 import { EQUIPMENT } from './equipment.js';
 
-export default function RoomFilters({ filters, onChange }) {
+export default function RoomFilters({ date, onDateChange, filters, onChange }) {
   function handleEquipmentToggle(equipmentKey) {
     const isPicked = filters.requiredEquipment.includes(equipmentKey);
     const requiredEquipment = isPicked
@@ -11,17 +12,7 @@ export default function RoomFilters({ filters, onChange }) {
 
   return (
     <search className="room-filters">
-      <div className="field">
-        <label htmlFor="room-search">Name or location</label>
-        <input
-          id="room-search"
-          type="search"
-          value={filters.searchText}
-          onChange={(event) =>
-            onChange({ ...filters, searchText: event.target.value })
-          }
-        />
-      </div>
+      <DateField date={date} onDateChange={onDateChange} />
 
       <div className="field">
         <label htmlFor="room-capacity">Number of people</label>
@@ -32,6 +23,18 @@ export default function RoomFilters({ filters, onChange }) {
           value={filters.minCapacity}
           onChange={(event) =>
             onChange({ ...filters, minCapacity: event.target.value })
+          }
+        />
+      </div>
+
+      <div className="field room-search">
+        <label htmlFor="room-search">Name or location</label>
+        <input
+          id="room-search"
+          type="search"
+          value={filters.searchText}
+          onChange={(event) =>
+            onChange({ ...filters, searchText: event.target.value })
           }
         />
       </div>

@@ -1,6 +1,6 @@
 import LoadError from '../../shared/LoadError.jsx';
+import { formatDate } from '../../shared/formatDate.js';
 import { LOAD_STATUS } from '../../shared/useLoader.js';
-import HourMarks from './HourMarks.jsx';
 import RoomRow from './RoomRow.jsx';
 import { matchesFilters } from './matchesFilters.js';
 
@@ -17,7 +17,7 @@ export default function RoomResults({
     );
   }
 
-  // While another day loads, the board stays, so the page does not jump.
+  // While another day loads, the list stays, so the page does not jump.
   if (!roomDays) {
     return <p role="status">Loading rooms...</p>;
   }
@@ -42,13 +42,14 @@ export default function RoomResults({
   }
 
   return (
-    <div className="room-board" aria-busy={loadStatus === LOAD_STATUS.LOADING}>
-      <div className="room-board-top">
-        <p role="status">
-          Showing {matchingDays.length} of {roomDays.length} rooms
-        </p>
-        <HourMarks slots={matchingDays[0].slots} />
-      </div>
+    <div
+      className="room-results"
+      aria-busy={loadStatus === LOAD_STATUS.LOADING}
+    >
+      <p role="status">
+        Showing {matchingDays.length} of {roomDays.length} rooms on{' '}
+        {formatDate(matchingDays[0].date)}
+      </p>
       <ul className="room-list">
         {matchingDays.map((roomDay) => (
           <li key={roomDay.room.id}>

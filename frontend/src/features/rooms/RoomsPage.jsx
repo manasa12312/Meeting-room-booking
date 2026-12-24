@@ -1,5 +1,4 @@
 import { useCallback } from 'react';
-import DayPicker from '../../shared/DayPicker.jsx';
 import { useLoader } from '../../shared/useLoader.js';
 import RoomFilters from './RoomFilters.jsx';
 import RoomResults from './RoomResults.jsx';
@@ -23,11 +22,13 @@ export default function RoomsPage({
   return (
     <>
       <div className="band band-top">
-        <div className="page-top">
-          <h2>Find a room</h2>
-          <DayPicker date={shownDate} onDateChange={onDateChange} />
-        </div>
-        <RoomFilters filters={filters} onChange={onFiltersChange} />
+        <h2>Find a room</h2>
+        <RoomFilters
+          date={shownDate}
+          onDateChange={onDateChange}
+          filters={filters}
+          onChange={onFiltersChange}
+        />
       </div>
       <section className="band" aria-label="Room results">
         <RoomResults
