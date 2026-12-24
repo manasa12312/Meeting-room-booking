@@ -89,9 +89,8 @@ A booking has one date, so it cannot run past midnight.
 | Does a room's day view show who booked it? | No, only the time and title | The email is what lets someone cancel, so it should not be on show |
 | Do capital letters matter in emails? | No, Asha@example.com and asha@example.com are the same person | Phones often add a capital letter, and that should not hide a booking |
 | What happens if someone cancels a booking twice? | 409: it is already cancelled | It is clearer than pretending the second cancel did something |
+| Which time zone is the office in? | Bangalore time (Asia/Kolkata), kept as a setting | The office is in Bangalore. It decides what "now" and "today" mean |
 
 ### Still open
 
-| Question | Why we need it | Needed before |
-|---|---|---|
-| Which time zone is the office in? | It decides what "now" and "today" mean. It is a fact to ask for, not a rule to choose | Room availability |
+None right now. Add new questions here as they come up.
