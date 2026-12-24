@@ -2,8 +2,82 @@
 
 A web app for finding a free meeting room, booking it, and cancelling a booking you no longer need.
 
-- Frontend: React (JavaScript)
-- Backend: Java Spring Boot, REST APIs
+The rules are in [docs/domain-guide.md](docs/domain-guide.md). So far the repo has the project setup only. The features come next.
+
+- Frontend: React (JavaScript) and Vite, in `frontend/`
+- Backend: Java and Spring Boot, in `backend/`
 - Database: PostgreSQL
 
-The code is not here yet. Setup, run and test instructions will be added with it.
+## What to install
+
+- Java 21 (JDK)
+- Node.js 22.22.2 or newer in version 22, or Node.js 24.15 or newer
+- Docker Desktop, or Docker with Docker Compose. It runs the database, and the backend tests use it too
+
+You don't need to install Maven or PostgreSQL.
+
+## Set up
+
+Run these from the repo root. They work in macOS, Linux and Git Bash on Windows.
+
+1. Create your settings file, then open `.env` and choose your own `DB_PASSWORD`:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+2. Install the frontend packages:
+
+   ```bash
+   cd frontend && npm install
+   ```
+
+## Run the app
+
+Use a separate terminal for the backend and the frontend, each starting from the repo root.
+
+1. Start the database:
+
+   ```bash
+   docker compose up -d --wait
+   ```
+
+2. Start the backend on http://localhost:8080:
+
+   ```bash
+   cd backend && ./mvnw spring-boot:run
+   ```
+
+3. Start the frontend, then open http://localhost:5173:
+
+   ```bash
+   cd frontend && npm run dev
+   ```
+
+To stop the database, run `docker compose down`. Your bookings are kept for next time.
+
+If you change `DB_NAME`, `DB_USERNAME` or `DB_PASSWORD` after the first start, run `docker compose down -v` before starting again. This deletes everything in the development database.
+
+## Run the tests
+
+Docker must be running for the backend tests. They create their own temporary database, so your bookings are safe.
+
+```bash
+cd backend && ./mvnw test
+```
+
+```bash
+cd frontend && npm test
+```
+
+## Check the code style
+
+```bash
+cd backend && ./mvnw spotless:check
+```
+
+```bash
+cd frontend && npm run lint && npm run format:check
+```
+
+To fix formatting, run `./mvnw spotless:apply` in `backend/` or `npm run format` in `frontend/`. In VS Code, the frontend is linted and formatted on save if you install the recommended extensions. Java is formatted only by the command.
