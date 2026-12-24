@@ -74,23 +74,24 @@ A booking has one date, so it cannot run past midnight.
 
 ### Answered
 
-| Question | Answer |
-|---|---|
-| What counts as a past booking? | Any start time before now, including earlier today |
-| How do we know whose bookings to show, with no login? | By email. It is required when booking, and "My bookings" asks for it. This is not real security: anyone who knows an email can use it |
-| When can rooms be booked? | 08:00 to 20:00, starting and ending on the same day |
-| Are there time steps or a maximum length? | 15-minute steps, no maximum |
-| Can a meeting be cancelled once it has started? | No |
-| Where do ongoing and cancelled bookings appear? | Ongoing ones stay under Upcoming until they end. Cancelled ones stay in the list with a label |
-| What if someone cancels another person's booking? | 404 |
-| How are times stored? | In UTC, using one office time zone set in configuration |
-| Which time zone is the office in? | India (Asia/Kolkata). It is a setting, so it can change without touching the code |
-| Does the capacity filter mean "at least"? | Yes, 6 shows rooms for 6 or more |
-| If two kinds of equipment are picked, must a room have both? | Yes |
-| Does a room's day view show who booked it? | No, only the time and title, because the email is what lets someone cancel |
-| Do capital letters matter in emails? | No, Asha@example.com and asha@example.com are the same person |
-| What happens if someone cancels a booking twice? | 409: it is already cancelled |
+| Question | Answer | Why |
+|---|---|---|
+| What counts as a past booking? | Any start time before now, including earlier today | Nobody can use a room at a time that has gone |
+| How do we know whose bookings to show, with no login? | By email. It is required when booking, and "My bookings" asks for it. This is not real security: anyone who knows an email can use it | Two people can share a name, but not an email |
+| When can rooms be booked? | 08:00 to 20:00, starting and ending on the same day | It covers a normal working day, with room for early and late meetings |
+| Are there time steps or a maximum length? | 15-minute steps, no maximum | Steps avoid odd gaps like 10:07, and some workshops last all day |
+| Can a meeting be cancelled once it has started? | No | The task only lets people cancel upcoming bookings, and part of the time is already used |
+| Where do ongoing and cancelled bookings appear? | Ongoing ones stay under Upcoming until they end. Cancelled ones stay in the list with a label | A meeting in progress is not over, and people want to see that a cancel worked |
+| What if someone cancels another person's booking? | 404 | The task says only the organizer can cancel, and 403 is not in its list of status codes |
+| How are times stored? | In UTC, using one office time zone set in configuration | The task asks for times to be stored the same way everywhere |
+| Does the capacity filter mean "at least"? | Yes, 6 shows rooms for 6 or more | A group of 6 fits in a room for 8 |
+| If two kinds of equipment are picked, must a room have both? | Yes | Someone who needs both cannot use a room with only one |
+| Does a room's day view show who booked it? | No, only the time and title | The email is what lets someone cancel, so it should not be on show |
+| Do capital letters matter in emails? | No, Asha@example.com and asha@example.com are the same person | Phones often add a capital letter, and that should not hide a booking |
+| What happens if someone cancels a booking twice? | 409: it is already cancelled | It is clearer than pretending the second cancel did something |
 
 ### Still open
 
-None right now. Add new questions here as they come up.
+| Question | Why we need it | Needed before |
+|---|---|---|
+| Which time zone is the office in? | It decides what "now" and "today" mean. It is a fact to ask for, not a rule to choose | Room availability |
