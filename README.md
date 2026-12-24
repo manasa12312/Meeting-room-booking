@@ -2,7 +2,9 @@
 
 A web app for finding a free meeting room, booking it, and cancelling a booking you no longer need.
 
-The rules are in [docs/domain-guide.md](docs/domain-guide.md). So far you can view, search and filter rooms, see a room's free and booked times for a date, and book a free time. Seeing and cancelling your bookings comes next.
+The rules are in [docs/domain-guide.md](docs/domain-guide.md). You can view, search and filter rooms, see a room's free and booked times for a date, book a free time, and see or cancel your own bookings.
+
+There is no login. "My bookings" finds bookings by email, so anyone who knows an email can see and cancel that person's bookings. This is fine for a practice project, but a real office would need a login.
 
 - Frontend: React (JavaScript) and Vite, in `frontend/`
 - Backend: Java and Spring Boot, in `backend/`
