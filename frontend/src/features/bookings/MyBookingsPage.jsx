@@ -16,8 +16,15 @@ export default function MyBookingsPage({
 
   return (
     <>
-      <h2>My bookings</h2>
-      <EmailForm initialEmail={organizerEmail} onSubmit={handleEmailSubmit} />
+      <div className="band band-top">
+        <div className="page-top">
+          <h2>My bookings</h2>
+          <EmailForm
+            initialEmail={organizerEmail}
+            onSubmit={handleEmailSubmit}
+          />
+        </div>
+      </div>
       {organizerEmail && (
         // A new key starts afresh, so one person's bookings never show for another.
         <OrganizerBookings key={searchCount} organizerEmail={organizerEmail} />

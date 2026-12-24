@@ -20,10 +20,10 @@ export default function OrganizerBookings({ organizerEmail }) {
   }
 
   return (
-    <>
+    <div className="band">
       {cancelResult && <CancelResult cancelResult={cancelResult} />}
       {renderBookings()}
-    </>
+    </div>
   );
 
   function renderBookings() {
