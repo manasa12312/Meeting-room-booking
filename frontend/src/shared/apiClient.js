@@ -1,7 +1,7 @@
 export const HTTP_NOT_FOUND = 404;
 
 /** `code` and `userMessage` come from the backend, and are missing if it did not answer. */
-export class ApiError extends Error {
+class ApiError extends Error {
   constructor(status, { code, message } = {}) {
     super(`Request failed with status ${status}`);
     this.status = status;

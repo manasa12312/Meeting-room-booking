@@ -4,7 +4,7 @@ A web app for finding a free meeting room, booking it, and cancelling a booking 
 
 The rules are in [docs/domain-guide.md](docs/domain-guide.md). You can view, search and filter rooms, see a room's free and booked times for a date, book a free time, and see or cancel your own bookings.
 
-There is no login. "My bookings" finds bookings by email, so anyone who knows an email can see and cancel that person's bookings. This is fine for a practice project, but a real office would need a login.
+There is no login. "My bookings" finds bookings by email, so anyone who knows an email can see and cancel that person's bookings. The email is also part of the URL the app calls, so it can end up in server logs. This is fine for a practice project with made-up people, but a real office would need a login.
 
 - Frontend: React (JavaScript) and Vite, in `frontend/`
 - Backend: Java and Spring Boot, in `backend/`
@@ -85,6 +85,18 @@ cd frontend && npm run lint && npm run format:check
 ```
 
 To fix formatting, run `./mvnw spotless:apply` in `backend/` or `npm run format` in `frontend/`. In VS Code, the frontend is linted and formatted on save if you install the recommended extensions. Java is formatted only by the command.
+
+## The API
+
+| Request | What it does | Answers |
+|---|---|---|
+| `GET /api/v1/rooms` | Lists all rooms | 200 |
+| `GET /api/v1/rooms/{id}/availability?date=2026-12-28` | Shows a room's free and booked times. Without a date, it uses today | 200, 400, 404 |
+| `POST /api/v1/bookings` | Books a room | 201, 400, 404, 409 |
+| `GET /api/v1/bookings?organizerEmail=` | Lists one person's upcoming and past bookings | 200, 400 |
+| `DELETE /api/v1/bookings/{id}?organizerEmail=` | Cancels a booking. It is kept and marked as cancelled | 204, 400, 404, 409 |
+
+Every error has the same shape: a `code`, a `message` that is safe to show to users, and a `timestamp`.
 
 ## How we stop two people booking the same slot
 
