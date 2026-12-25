@@ -89,6 +89,31 @@
   gap: var(--space-medium);
 }
 
+.room-plan {
+  display: block;
+  width: 100%;
+  background: var(--color-concrete);
+  border-radius: var(--radius);
+}
+
+.room-plan-table,
+.room-plan-whiteboard {
+  fill: var(--color-background);
+  stroke: var(--color-line-strong);
+}
+
+.room-plan-chairs {
+  fill: none;
+  stroke: var(--color-line-strong);
+  stroke-width: 11;
+  stroke-linecap: round;
+}
+
+.room-plan-display,
+.room-plan-camera {
+  fill: var(--color-ink);
+}
+
 .time-slots {
   margin: var(--space-medium) 0 0;
   padding: 0;
@@ -137,7 +162,18 @@
   }
 
   .room-layout {
+    grid-template-rows: auto 1fr;
     grid-template-columns: minmax(0, 27rem) minmax(0, 1fr);
-    gap: 5rem;
+    gap: var(--space-large) 5rem;
+  }
+
+  /* The form is on the left, with the floor plan and the day's times beside it. */
+  .room-layout > * {
+    grid-column: 2;
+  }
+
+  .room-layout > .room-booking {
+    grid-row: 1 / span 2;
+    grid-column: 1;
   }
 }
