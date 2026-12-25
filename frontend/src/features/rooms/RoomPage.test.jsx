@@ -99,6 +99,17 @@ test('opens on the office’s today, as told by the backend', async () => {
   expect(screen.getByLabelText('Date')).toHaveValue('2026-12-28');
 });
 
+test('shows a floor plan of the room next to the booking form', async () => {
+  fetchMock.mockResolvedValue(Response.json(MONDAY));
+
+  render(<RoomPageWithDate />);
+
+  expect(
+    await screen.findByRole('img', { name: 'Floor plan of Maple' }),
+  ).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Book room' })).toBeVisible();
+});
+
 test('shows the times for another date when one is picked', async () => {
   fetchMock.mockResolvedValueOnce(Response.json(MONDAY));
   fetchMock.mockResolvedValueOnce(Response.json(TUESDAY));

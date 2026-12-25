@@ -5,6 +5,7 @@ import DateField from '../../shared/DateField.jsx';
 import { useLoader } from '../../shared/useLoader.js';
 import BookingForm from '../bookings/BookingForm.jsx';
 import DaySchedule from './DaySchedule.jsx';
+import RoomPlan from './RoomPlan.jsx';
 import { describeEquipment } from './equipment.js';
 import { fetchRoomAvailability } from './roomsApi.js';
 import './rooms.css';
@@ -56,6 +57,7 @@ export default function RoomPage({
         </>
       )}
       <div className="room-layout">
+        {room && <RoomPlan room={room} />}
         <div className="room-booking">
           <DateField date={shownDate} onDateChange={onDateChange} />
           {room && (
