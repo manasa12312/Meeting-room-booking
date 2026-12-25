@@ -90,10 +90,18 @@
 }
 
 .room-plan {
-  display: block;
-  width: 100%;
+  position: relative;
   background: var(--color-concrete);
   border-radius: var(--radius);
+}
+
+.room-plan svg {
+  display: block;
+  width: 100%;
+}
+
+.room-plan-pointing-area {
+  fill: transparent;
 }
 
 .room-plan-table,
@@ -102,16 +110,25 @@
   stroke: var(--color-line-strong);
 }
 
-.room-plan-chairs {
-  fill: none;
-  stroke: var(--color-line-strong);
-  stroke-width: 11;
-  stroke-linecap: round;
+.room-plan-chair {
+  fill: var(--color-line-strong);
 }
 
 .room-plan-display,
 .room-plan-camera {
   fill: var(--color-ink);
+}
+
+.room-plan-label {
+  position: absolute;
+  padding: var(--space-tiny) var(--space-small);
+  background: var(--color-ink);
+  border-radius: var(--radius);
+  color: var(--color-text-on-ink);
+  font-size: 0.875rem;
+  white-space: nowrap;
+  /* So the label never gets between the pointer and the part. */
+  pointer-events: none;
 }
 
 .time-slots {

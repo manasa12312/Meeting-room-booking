@@ -1,86 +1,70 @@
-const PLAN_HEIGHT = 112;
-const MIN_PLAN_WIDTH = 256;
-const SEAT_WIDTH = 17;
-const TABLE_HEIGHT = 34;
-const TABLE_MARGIN = 16;
-const CHAIR_DISTANCE = 11;
-const WALL_GAP = 8;
+import { useState } from 'react';
+import { PLAN_HEIGHT, getPlanParts, getPlanWidth } from './roomPlanParts.js';
+
+// Makes thin parts easier to point at, and leaves no gaps between the chairs.
+const POINTING_MARGIN = 3;
 
 /**
- * A small floor plan drawn from the room's details: one chair per person, a display on
- * the left wall, a camera next to it and a whiteboard on the top wall.
+ * A small floor plan drawn from the room's details. Pointing at a part says what it is.
+ * The page also says the same in words, for people who cannot see or point at it.
  */
 export default function RoomPlan({ room }) {
-  const seatsAbove = Math.ceil(room.capacity / 2);
-  const seatsBelow = room.capacity - seatsAbove;
-  const tableWidth = seatsAbove * SEAT_WIDTH + TABLE_MARGIN;
-  const planWidth = Math.max(MIN_PLAN_WIDTH, tableWidth + 4 * TABLE_MARGIN);
-  const centerX = planWidth / 2;
-  const centerY = PLAN_HEIGHT / 2;
-  const chairOffset = TABLE_HEIGHT / 2 + CHAIR_DISTANCE;
+  const [pointedPart, setPointedPart] = useState(null);
+  const planWidth = getPlanWidth(room);
 
   return (
-    <svg
-      className="room-plan"
-      viewBox={`0 0 ${planWidth} ${PLAN_HEIGHT}`}
-      role="img"
-      aria-label={`Floor plan of ${room.name}`}
-    >
-      <rect
-        className="room-plan-table"
-        x={centerX - tableWidth / 2}
-        y={centerY - TABLE_HEIGHT / 2}
-        width={tableWidth}
-        height={TABLE_HEIGHT}
-        rx="7"
-      />
-      <ChairRow
-        seats={seatsAbove}
-        centerX={centerX}
-        y={centerY - chairOffset}
-      />
-      <ChairRow
-        seats={seatsBelow}
-        centerX={centerX}
-        y={centerY + chairOffset}
-      />
-      {room.hasDisplay && (
-        <rect
-          className="room-plan-display"
-          x={WALL_GAP}
-          y={centerY - 22}
-          width="5"
-          height="44"
-          rx="2"
-        />
-      )}
-      {room.hasVideoCall && (
-        <circle className="room-plan-camera" cx="22" cy={centerY} r="4" />
-      )}
-      {room.hasWhiteboard && (
-        <rect
-          className="room-plan-whiteboard"
-          x={centerX - 35}
-          y={WALL_GAP}
-          width="70"
-          height="6"
-          rx="2"
-        />
-      )}
-    </svg>
+    <div className="room-plan">
+      <svg
+        viewBox={`0 0 ${planWidth} ${PLAN_HEIGHT}`}
+        role="img"
+        aria-label={`Floor plan of ${room.name}`}
+      >
+        {getPlanParts(room).map((part) => (
+          <g
+            key={part.id}
+            aria-label={part.label}
+            onMouseEnter={() => setPointedPart(part)}
+            onMouseLeave={() => setPointedPart(null)}
+          >
+            <rect
+              className="room-plan-pointing-area"
+              x={part.x - POINTING_MARGIN}
+              y={part.y - POINTING_MARGIN}
+              width={part.width + 2 * POINTING_MARGIN}
+              height={part.height + 2 * POINTING_MARGIN}
+            />
+            <rect
+              className={`room-plan-${part.kind}`}
+              x={part.x}
+              y={part.y}
+              width={part.width}
+              height={part.height}
+              rx={part.cornerRadius}
+            />
+          </g>
+        ))}
+      </svg>
+      {pointedPart && <PartLabel part={pointedPart} planWidth={planWidth} />}
+    </div>
   );
 }
 
-/** Draws the chairs as one dotted line, where every dot is a chair. */
-function ChairRow({ seats, centerX, y }) {
-  if (seats === 0) return null;
-  const distanceToEnds = ((seats - 1) * SEAT_WIDTH) / 2;
+function PartLabel({ part, planWidth }) {
+  const left = ((part.x + part.width / 2) / planWidth) * 100;
+  const top = ((part.y - POINTING_MARGIN) / PLAN_HEIGHT) * 100;
 
   return (
-    <path
-      className="room-plan-chairs"
-      d={`M ${centerX - distanceToEnds} ${y} H ${centerX + distanceToEnds + 0.1}`}
-      strokeDasharray={`0 ${SEAT_WIDTH}`}
-    />
+    <span
+      role="tooltip"
+      className="room-plan-label"
+      style={{
+        left: `${left}%`,
+        top: `${top}%`,
+        // Shifting it by the same share keeps it inside the plan, even at a wall.
+        translate: `-${left}% -100%`,
+      }}
+    >
+      {part.label}
+    </span>
   );
 }
